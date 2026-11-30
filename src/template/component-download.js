@@ -3,6 +3,14 @@ import fs from "fs";
 import path from "path";
 import { DEFAULT_TEMPLATE_BRANCH, TEMPLATE_API_BASE, TEMPLATE_RAW_BASE } from "../config.js";
 
+
+// GitHub allows only a small number of unauthenticated REST requests per hour.
+// Use the Actions token in CI and an optional fine-grained token for local use.
+function githubApiHeaders() {
+    const token = process.env.GH_TOKEN;
+    return token ? { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" } : {};
+}
+
 function validateRef(ref, refType) {
     if (!["heads", "tags"].includes(refType)) {
         throw new Error("Template ref type must be 'heads' or 'tags'.");
@@ -25,7 +33,10 @@ export async function fetchTemplateSnapshot(ref = DEFAULT_TEMPLATE_BRANCH, refTy
     try {
         const commitResponse = await axios.get(
             `${TEMPLATE_API_BASE}/commits/${encodeURIComponent(ref)}`,
-            { timeout: 20000 }
+            {
+                timeout: 20000,
+                headers: githubApiHeaders()
+            }
         );
         commit = commitResponse.data;
     } catch (error) {
@@ -41,7 +52,8 @@ export async function fetchTemplateSnapshot(ref = DEFAULT_TEMPLATE_BRANCH, refTy
     let treeResponse;
     try {
         treeResponse = await axios.get(`${TEMPLATE_API_BASE}/git/trees/${sha}?recursive=1`, {
-            timeout: 30000
+            timeout: 30000,
+            headers: githubApiHeaders()
         });
     } catch (error) {
         throw new Error(`Could not read the template file tree: ${error.message}`);
