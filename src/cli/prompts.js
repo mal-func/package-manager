@@ -9,7 +9,7 @@ export async function promptForProjectName({ input = process.stdin, output = pro
         while (true) {
             const answer = (await ask("What would you like to name your project? ")).trim();
             if (/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(answer) && answer !== "." && answer !== "..") return answer;
-            output.write("Enter a name starting with a letter or number; letters, numbers, dots, underscores and hyphens are allowed.\\n");
+            output.write("Enter a name starting with a letter or number; letters, numbers, dots, underscores and hyphens are allowed.\n");
         }
     } finally {
         rl?.close();
