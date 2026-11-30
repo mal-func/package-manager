@@ -1,3 +1,5 @@
+> **Historical fixture documentation — not current CDIS setup guidance.**
+> This file belongs to the legacy single-stack snapshot under `package-manager/test/`. It describes the older React + Express architecture retained for reference. The current modular template lives in [mal-func/cdis-template-edit](https://github.com/mal-func/cdis-template-edit); use that repository's current README files for new projects.
 # CDIS Backend
 
 Node.js + Express + TypeScript API backing the CDIS Engineering Template, using MySQL via Prisma ORM.
