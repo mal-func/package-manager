@@ -51,15 +51,15 @@ After installing the core package globally with **npm install --global cdis-cli*
 | Command or option | Purpose |
 |---|---|
 | cdis create [project-name] | Generate a project; prompts for a name when omitted |
-| --frontend <id> | Select a manifest frontend ID |
-| --backend <id> | Select a manifest backend ID |
-| --frontend-linter <id> | Select a frontend linter when alternatives exist |
-| --backend-linter <id> | Select a backend linter when alternatives exist |
+| --frontend FRONTEND_ID | Select a manifest frontend ID |
+| --backend BACKEND_ID | Select a manifest backend ID |
+| --frontend-linter LINTER_ID | Select a frontend linter when alternatives exist |
+| --backend-linter LINTER_ID | Select a backend linter when alternatives exist |
 | --prettier | Add optional Prettier formatting |
 | --ruff-format | Enable optional Ruff formatting for FastAPI |
 | --no-interactive | Use manifest defaults and skip optional prompts |
-| --version <tag> | Generate from a published template tag |
-| --branch <branch> | Generate from a branch, typically for development |
+| --version TAG | Generate from a published template tag |
+| --branch BRANCH | Generate from a branch, typically for development |
 | cdis template versions | List published template tags |
 | cdis template info | Show template metadata and technology options |
 | cdis template options | Show selectable IDs and declared compatibility |
