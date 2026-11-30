@@ -12,7 +12,7 @@ test("cdis help and cdis --help show the command list", () => {
     for (const args of [["help"], ["--help"]]) {
         const result = runCli(...args);
         assert.equal(result.status, 0);
-        assert.match(result.stdout, /create [project-name]/);
+        assert.match(result.stdout, /create \[project-name\]/);
         assert.match(result.stdout, /template versions/);
         assert.match(result.stdout, /template options/);
         assert.match(result.stdout, /CDIS_TEMPLATE_REPOSITORY/);
