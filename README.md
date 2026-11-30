@@ -138,6 +138,8 @@ For a modern manifest with frontend and backend options, the CLI does not downlo
 
 Resolving the ref to a commit SHA ensures the manifest, file list and file contents all come from the same repository snapshot even if the branch moves during generation.
 
+Git executable-file metadata (mode `100755`) is applied with `chmod` when files are written. Unix-like systems preserve and expose this executable bit. Windows does not provide the same Unix permission semantics, so a shell script generated on Windows may need `chmod +x` after it is moved to Linux or macOS.
+
 The Git tree API returns paths and blob metadata; it does not return the contents of every file. The CLI therefore fetches only the selected file contents. This uses more HTTP requests than a ZIP download, but transfers fewer irrelevant files and avoids downloading alternative implementations.
 
 Older manifests without technology option arrays retain a legacy ZIP fallback for backward compatibility.
