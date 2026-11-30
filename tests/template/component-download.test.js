@@ -69,7 +69,14 @@ test("downloads selected files into their original template paths", async () => 
         assert.equal(fs.existsSync(path.join(root, "front-end/react/src/App.tsx")), false);
         assert.equal(fs.existsSync(path.join(root, "back-end/express/src/server.ts")), false);
         assert.equal(fs.existsSync(path.join(root, ".gitignore")), true);
-        assert.equal((fs.statSync(path.join(root, "deployment/scripts/deploy.sh")).mode & 0o777), 0o755);
+        // Windows does not expose Unix executable bits through fs.stat() reliably.
+        // Verify the preserved Git mode on Unix-like platforms only.
+        if (process.platform !== "win32") {
+            assert.equal(
+                (fs.statSync(path.join(root, "deployment/scripts/deploy.sh")).mode & 0o777),
+                0o755
+            );
+        }
         assert.equal(requested.length, 6);
     } finally {
         fs.rmSync(root, { recursive: true, force: true });

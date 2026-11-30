@@ -143,6 +143,8 @@ For a modern manifest, the CLI does not download the entire template repository 
 
 Resolving the ref to a commit SHA keeps the manifest, tree and downloaded file contents on the same repository snapshot if the branch moves during generation. The Git tree API supplies paths and blob metadata; the CLI separately fetches only the selected file contents.
 
+Git executable-file metadata (mode `100755`) is applied with `chmod` when files are written. Unix-like systems preserve and expose this executable bit. Windows does not provide the same Unix permission semantics, so a shell script generated on Windows may need `chmod +x` after it is moved to Linux or macOS.
+
 ## Developer tooling
 
 The current template manifest declares:
