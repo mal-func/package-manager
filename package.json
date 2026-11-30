@@ -22,5 +22,12 @@
   "dependencies": {
     "adm-zip": "^0.6.1",
     "axios": "^1.21.0"
+  },
+  "files": [
+    "bin/",
+    "src/"
+  ],
+  "engines": {
+    "node": ">=22"
   }
 }
