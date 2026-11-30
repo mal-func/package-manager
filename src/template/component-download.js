@@ -7,7 +7,7 @@ import { DEFAULT_TEMPLATE_BRANCH, TEMPLATE_API_BASE, TEMPLATE_RAW_BASE } from ".
 // GitHub allows only a small number of unauthenticated REST requests per hour.
 // Use the Actions token in CI and an optional fine-grained token for local use.
 function githubApiHeaders() {
-    const token = process.env.GH_TOKEN;
+    const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
     return token ? { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" } : {};
 }
 
