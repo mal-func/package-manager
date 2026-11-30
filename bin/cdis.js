@@ -13,7 +13,7 @@ import { downloadTemplate } from "../src/template/download.js";
 import { extractTemplate } from "../src/template/extract.js";
 import { resolveTechnologySelection } from "../src/template/selection.js";
 import { resolveToolingSelection, applyToolingSelection } from "../src/template/tooling.js";
-import { promptForTechnologies, promptForTooling } from "../src/cli/prompts.js";
+import { promptForProjectName, promptForTechnologies, promptForTooling } from "../src/cli/prompts.js";
 import { assembleTemplate, writeProjectReadme } from "../src/template/assemble.js";
 
 const CLI_VERSION = "1.0.0";
@@ -44,7 +44,7 @@ Usage:
   cdis <command> [options]
 
 Commands:
-  create <project-name>       Create a project from the CDIS template
+  create [project-name]       Create a project from the CDIS template (prompts if omitted)
   template versions           List published template versions
   template info               Show template details and available technologies
   template options            List selectable frontend/backend options
@@ -72,6 +72,7 @@ Environment:
 
 Examples:
   cdis create my-project
+  cdis create
   cdis create my-project --frontend vue --backend express --backend-linter biome
   cdis create my-project --frontend react --backend fastapi --prettier --ruff-format
   cdis template versions
@@ -84,7 +85,7 @@ Examples:
 function showCreateHelp() {
     console.log(`
 Usage:
-  cdis create <project-name> [options]
+  cdis create [project-name] [options]
 
 Options:
   --frontend <id>          Frontend ID declared in cdis-template.json
@@ -172,10 +173,15 @@ async function createProject() {
         showCreateHelp();
         return;
     }
-    const projectName = args[1];
-    if (!projectName || projectName.startsWith("--") ||
-        !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(projectName) ||
-        projectName === "." || projectName === "..") {
+    let projectName = args[1];
+    const shouldPrompt = process.stdin.isTTY && process.stdout.isTTY && !args.includes("--no-interactive");
+    if (!projectName || projectName.startsWith("--")) {
+        if (!shouldPrompt) {
+            throw new Error("Provide a project name, or run interactively to be prompted for one.");
+        }
+        projectName = await promptForProjectName();
+    }
+    if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(projectName) || projectName === "." || projectName === "..") {
         throw new Error("Provide a valid project name (letters, numbers, dots, underscores and hyphens only).");
     }
     const destination = path.resolve(process.cwd(), projectName);
@@ -188,7 +194,6 @@ async function createProject() {
     const backendLinter = getOption("--backend-linter");
     const prettier = args.includes("--prettier");
     const ruffFormat = args.includes("--ruff-format");
-    const shouldPrompt = process.stdin.isTTY && process.stdout.isTTY && !args.includes("--no-interactive");
     let stagingDirectory;
 
     try {

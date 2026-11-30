@@ -7,6 +7,27 @@ CDIS CLI generates a CDIS project from the canonical [CDIS engineering template]
 - Node.js 22 or newer
 - npm
 
+## Use through npm
+
+Start a new project with the interactive initializer:
+
+```bash
+npm create cdis@latest
+```
+
+The initializer is a lightweight launcher for the `cdis-cli` package. It forwards commands and flags to the same CLI, so template inspection and help remain available:
+
+```bash
+npm create cdis@latest -- --help
+npm create cdis@latest -- template options
+npm create cdis@latest -- template info
+npm create cdis@latest -- template versions
+npm create cdis@latest -- my-project
+npm create cdis@latest -- --frontend vue --backend fastapi
+```
+
+The initializer package (`create-cdis`) and core CLI package (`cdis-cli`) are published separately. The initializer installs and launches the core CLI; it does not duplicate the generator.
+
 ## Run locally
 
 ```bash
@@ -14,7 +35,7 @@ npm ci
 node bin/cdis.js help
 ```
 
-After installing the package globally, use the same commands with `cdis`.
+After installing the core package globally, use the same commands with `cdis`.
 
 ## Configure the template source
 

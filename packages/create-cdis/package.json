@@ -1,0 +1,26 @@
+{
+  "name": "create-cdis",
+  "version": "1.0.0",
+  "description": "Interactive npm initializer for CDIS projects",
+  "type": "module",
+  "bin": {
+    "create-cdis": "./bin/create-cdis.js"
+  },
+  "files": [
+    "bin/",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "cdis-cli": "^1.0.0"
+  },
+  "keywords": [
+    "cdis",
+    "create",
+    "project-generator",
+    "initializer"
+  ],
+  "license": "MIT"
+}

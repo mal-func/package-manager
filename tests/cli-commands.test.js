@@ -12,7 +12,7 @@ test("cdis help and cdis --help show the command list", () => {
     for (const args of [["help"], ["--help"]]) {
         const result = runCli(...args);
         assert.equal(result.status, 0);
-        assert.match(result.stdout, /create <project-name>/);
+        assert.match(result.stdout, /create \[project-name\]/);
         assert.match(result.stdout, /template versions/);
         assert.match(result.stdout, /template options/);
         assert.match(result.stdout, /CDIS_TEMPLATE_REPOSITORY/);
@@ -34,4 +34,10 @@ test("cdis create --help shows create options without downloading a template", (
     assert.match(result.stdout, /--no-interactive/);
     assert.match(result.stdout, /--version <version>/);
     assert.match(result.stdout, /--branch <branch>/);
+});
+
+test("cdis create without a project name gives a clear non-interactive error", () => {
+    const result = runCli("create", "--no-interactive");
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Provide a project name, or run interactively to be prompted for one/);
 });

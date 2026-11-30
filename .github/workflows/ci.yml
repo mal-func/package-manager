@@ -28,3 +28,11 @@ jobs:
           CDIS_FULL_LIVE_TESTS: 1
       - name: Check CLI entry point syntax
         run: node --check bin/cdis.js
+      - name: Validate core CLI npm package contents
+        run: npm pack --dry-run
+      - name: Validate npm initializer package contents
+        run: npm pack --dry-run
+        working-directory: packages/create-cdis
+      - name: Check npm initializer entry point syntax
+        run: node --check bin/create-cdis.js
+        working-directory: packages/create-cdis
