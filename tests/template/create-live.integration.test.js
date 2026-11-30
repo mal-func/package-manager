@@ -88,11 +88,15 @@ test("cdis create generates projects for all four supported frontend/backend com
 
             const deployScript = path.join(projectDirectory, "deployment/scripts/deploy.sh");
             assert.equal(fs.existsSync(deployScript), true);
-            assert.notEqual(
-                fs.statSync(deployScript).mode & 0o111,
-                0,
-                "generated deployment script should retain executable permissions"
-            );
+            // Windows does not expose Unix executable bits through fs.stat() reliably.
+            // Keep this assertion on Unix-like platforms where the mode is meaningful.
+            if (process.platform !== "win32") {
+                assert.notEqual(
+                    fs.statSync(deployScript).mode & 0o111,
+                    0,
+                    "generated deployment script should retain executable permissions"
+                );
+            }
         } finally {
             fs.rmSync(workingDirectory, { recursive: true, force: true });
         }
