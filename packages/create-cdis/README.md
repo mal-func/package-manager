@@ -1,30 +1,42 @@
 # create-cdis
 
-The npm initializer for CDIS. It is a small launcher around the `cdis-cli` package; all project generation and template commands remain implemented in the core CLI.
+**create-cdis** is the npm initializer for CDIS. It is a lightweight launcher around the separately published **cdis-cli** package; project generation and template inspection are implemented by the core CLI.
+
+## Requirements
+
+- Node.js 22 or newer
+- npm
 
 ## Usage
 
 Start interactive project creation:
 
-```bash
+~~~bash
 npm create cdis@latest
-```
+~~~
 
-Pass a project name:
+Provide a project name:
 
-```bash
-npm create cdis@latest my-project
-```
+~~~bash
+npm create cdis@latest -- my-project
+~~~
 
-Forward CLI commands and options after `--`:
+Select a stack non-interactively:
 
-```bash
+~~~bash
+npm create cdis@latest -- portal --frontend react --backend express
+npm create cdis@latest -- portal --frontend vue --backend express
+npm create cdis@latest -- portal --frontend react --backend fastapi
+npm create cdis@latest -- portal --frontend vue --backend fastapi
+~~~
+
+Forward template commands and help to the core CLI:
+
+~~~bash
 npm create cdis@latest -- --help
 npm create cdis@latest -- template options
 npm create cdis@latest -- template info
 npm create cdis@latest -- template versions
-npm create cdis@latest -- create my-project
-npm create cdis@latest -- my-project --frontend vue --backend fastapi
-```
+~~~
 
-The initializer requires Node.js 22 or newer and depends on a compatible published version of `cdis-cli`.
+The initializer depends on a compatible published **cdis-cli** version. Installing the initializer does not install a second, separate generator implementation.

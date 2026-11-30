@@ -25,10 +25,12 @@ jobs:
         run: node --test tests/template/component-download.integration.test.js
         env:
           CDIS_LIVE_TESTS: 1
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: End-to-end project generation against GitHub
         run: node --test tests/template/create-live.integration.test.js
         env:
           CDIS_FULL_LIVE_TESTS: 1
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Check CLI entry point syntax
         run: node --check bin/cdis.js
       - name: Validate core CLI npm package contents
