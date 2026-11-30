@@ -1,5 +1,21 @@
 import { createInterface } from "node:readline/promises";
 
+/** Ask for a project directory name when the create command omits one. */
+export async function promptForProjectName({ input = process.stdin, output = process.stdout, askQuestion } = {}) {
+    let rl;
+    const ask = askQuestion || (message => rl.question(message));
+    if (!askQuestion) rl = createInterface({ input, output });
+    try {
+        while (true) {
+            const answer = (await ask("What would you like to name your project? ")).trim();
+            if (/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(answer) && answer !== "." && answer !== "..") return answer;
+            output.write("Enter a name starting with a letter or number; letters, numbers, dots, underscores and hyphens are allowed.\\n");
+        }
+    } finally {
+        rl?.close();
+    }
+}
+
 function getLabel(option) {
     return option.name || option.label || option.id;
 }
