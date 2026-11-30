@@ -1,98 +1,102 @@
 # CDIS CLI
 
-CDIS CLI generates a CDIS project from the canonical [CDIS engineering template](https://github.com/mal-func/cdis-template-edit).
+CDIS CLI is the project generator and template manager for the canonical [CDIS engineering template](https://github.com/mal-func/cdis-template-edit). It downloads the selected frontend and backend implementations, shared project components and generated-project CI workflow.
+
+The current template offers React or Vue frontends and Express or FastAPI backends. React + Express are the defaults; the template manifest declares all four combinations.
 
 ## Requirements
 
 - Node.js 22 or newer
 - npm
+- Internet access to the public GitHub template repository
 
-## Use through npm
+## Create a project
 
-Start a new project with the interactive initializer:
+Use the npm initializer:
 
-```bash
+~~~bash
 npm create cdis@latest
-```
+~~~
 
-The initializer is a lightweight launcher for the `cdis-cli` package. It forwards commands and flags to the same CLI, so template inspection and help remain available:
+It prompts for a project name, frontend, backend and optional developer-tooling choices. You can also provide the project name and stack directly:
 
-```bash
-npm create cdis@latest -- --help
-npm create cdis@latest -- template options
-npm create cdis@latest -- template info
-npm create cdis@latest -- template versions
-npm create cdis@latest -- my-project
-npm create cdis@latest -- --frontend vue --backend fastapi
-```
+~~~bash
+npm create cdis@latest -- portal --frontend react --backend express
+npm create cdis@latest -- portal --frontend vue --backend express
+npm create cdis@latest -- portal --frontend react --backend fastapi
+npm create cdis@latest -- portal --frontend vue --backend fastapi
+~~~
 
-The initializer package (`create-cdis`) and core CLI package (`cdis-cli`) are published separately. The initializer installs and launches the core CLI; it does not duplicate the generator.
+The initializer is a small launcher for the separately published **cdis-cli** package. Project generation and template commands are implemented by the core CLI, not duplicated in the initializer.
 
-## Run locally
+See [packages/create-cdis/README.md](packages/create-cdis/README.md) for initializer-specific usage.
 
-```bash
+## Run the CLI locally
+
+From the repository root:
+
+~~~bash
 npm ci
 node bin/cdis.js help
-```
+node bin/cdis.js template options
+node bin/cdis.js template info
+node bin/cdis.js template versions
+node bin/cdis.js create portal --frontend vue --backend fastapi
+~~~
 
-After installing the core package globally, use the same commands with `cdis`.
+After installing the core package globally with **npm install --global cdis-cli**, use the **cdis** command instead of **node bin/cdis.js**.
+
+## Commands and options
+
+| Command or option | Purpose |
+|---|---|
+| cdis create [project-name] | Generate a project; prompts for a name when omitted |
+| --frontend <id> | Select a manifest frontend ID |
+| --backend <id> | Select a manifest backend ID |
+| --frontend-linter <id> | Select a frontend linter when alternatives exist |
+| --backend-linter <id> | Select a backend linter when alternatives exist |
+| --prettier | Add optional Prettier formatting |
+| --ruff-format | Enable optional Ruff formatting for FastAPI |
+| --no-interactive | Use manifest defaults and skip optional prompts |
+| --version <tag> | Generate from a published template tag |
+| --branch <branch> | Generate from a branch, typically for development |
+| cdis template versions | List published template tags |
+| cdis template info | Show template metadata and technology options |
+| cdis template options | Show selectable IDs and declared compatibility |
+| cdis version / cdis help | Show version or help |
+
+Use **--version** or **--branch**, not both. With neither supplied, the CLI uses the configured default branch.
 
 ## Configure the template source
 
-The CLI keeps its template source configuration in `src/config.js`. The defaults point to the canonical template repository and its `main` branch. You can override either value through environment variables without editing the CLI:
+The default source is **mal-func/cdis-template-edit**, branch **main**. These values are configured in **src/config.js** and can be overridden with environment variables:
 
-| Environment variable | Purpose | Default |
-| --- | --- | --- |
-| `CDIS_TEMPLATE_REPOSITORY` | GitHub repository in `owner/repository` format | `mal-func/cdis-template-edit` |
-| `CDIS_TEMPLATE_BRANCH` | Default branch used when no `--branch` or `--version` is supplied | `main` |
+| Variable | Purpose | Default |
+|---|---|---|
+| CDIS_TEMPLATE_REPOSITORY | GitHub repository in owner/repository format | mal-func/cdis-template-edit |
+| CDIS_TEMPLATE_BRANCH | Default branch when no --branch or --version is supplied | main |
 
 macOS/Linux:
-```bash
+
+~~~bash
 CDIS_TEMPLATE_REPOSITORY=my-org/my-template CDIS_TEMPLATE_BRANCH=main cdis create portal
-```
+~~~
 
 PowerShell:
-```powershell
+
+~~~powershell
 $env:CDIS_TEMPLATE_REPOSITORY = "my-org/my-template"
 $env:CDIS_TEMPLATE_BRANCH = "main"
 cdis create portal
-```
+~~~
 
-The repository override applies to component downloads, manifest retrieval, tag listing and legacy archive downloads. The target must be a public GitHub repository accessible to the CLI.
-
-## Commands
-
-| Command | Purpose |
-| --- | --- |
-| `cdis create <project-name>` | Generate a project using manifest defaults |
-| `cdis create <name> --frontend <id> --backend <id>` | Select frontend and backend implementations |
-| `cdis template versions` | List published template tags |
-| `cdis template info` | Show template metadata and technology options |
-| `cdis template options` | Show selectable frontend/backend IDs and declared compatibility |
-| `cdis version` | Show CLI version |
-| `cdis help` | Show command help |
-
-By default, generation uses the template repository's `main` branch so new users receive the merged manifest-driven template. Use `--version <tag>` for a pinned release or `--branch <branch>` for another development branch. These options are mutually exclusive.
-
-Examples:
-
-```bash
-cdis create portal
-cdis create portal --frontend vue --backend express
-cdis create portal --frontend react --backend fastapi --branch main
-cdis template versions
-cdis template info --branch main
-cdis template options --branch main
-cdis create --help
-```
-
-When technology IDs are omitted, the CLI selects the options marked `"default": true` in the manifest.
+The override is used for manifest retrieval, component downloads, tag listing and the legacy archive fallback. The target must be a public GitHub repository accessible to the CLI.
 
 ## Template manifest contract
 
-Technology choices are data, not hardcoded CLI values. The CLI reads `cdis-template.json` and resolves each selected ID to its directory path.
+Technology choices are data declared in **cdis-template.json**, not hardcoded CLI options. The current template's relevant manifest shape is:
 
-```json
+~~~json
 {
   "frontends": [
     { "id": "react", "path": "front-end/react", "default": true },
@@ -103,61 +107,69 @@ Technology choices are data, not hardcoded CLI values. The CLI reads `cdis-templ
     { "id": "fastapi", "path": "back-end/fastapi", "default": false }
   ],
   "compatibility": {
-    "react": ["express"],
-    "vue": ["express"]
+    "react": ["express", "fastapi"],
+    "vue": ["express", "fastapi"]
   },
   "components": ["front-end", "back-end", "deployment", "docs"],
   "files": {
-    "include": [".gitignore"],
-    "exclude": [".git", "node_modules", "coverage", ".env", ".env.local"]
+    "include": [".gitignore", ".github/workflows/cdis-generated.yml"],
+    "exclude": [".git", "node_modules", "coverage", ".env", ".env.local", ".venv", "__pycache__"]
   }
 }
-```
+~~~
 
-- Every technology ID must be unique within its category.
-- Each technology category must declare exactly one default.
-- Frontend paths must live under `front-end/`; backend paths under `back-end/`.
-- `components` declares shared directories to include. The `front-end` and `back-end` entries are category containers; the CLI downloads only the selected implementation paths beneath them.
-- `files.include` declares individual root-level files or extra paths to include in addition to the selected implementations and shared directories.
-- `files.exclude` lists path segments to omit anywhere in the selected tree.
-- `compatibility` maps each frontend ID to backend IDs supported with it. Only combinations verified by template maintainers should be listed.
+- Technology IDs must be unique within their category.
+- Each category must declare exactly one default.
+- Frontend paths must be under **front-end/**; backend paths must be under **back-end/**.
+- The **front-end** and **back-end** component entries identify category containers; the CLI downloads only the selected implementation beneath each.
+- Other entries in **components** identify shared directories to include.
+- **files.include** adds explicit files such as the generated-project workflow.
+- **files.exclude** excludes matching path segments from the selected tree.
+- **compatibility** lists the backend IDs permitted for each frontend. Only declare combinations that template maintainers intend to support and validate.
 
-For a migration manifest without compatibility rules, the CLI currently allows the combination but warns that it has not been validated.
+For older manifests without compatibility rules, the CLI allows a declared selection but warns that compatibility has not been validated. Manifests without the modern frontend/backend selection arrays use the legacy ZIP-download fallback.
 
-## How component-level downloading works
+## How component downloads work
 
-For a modern manifest with frontend and backend options, the CLI does not download a repository ZIP.
+For a modern manifest, the CLI does not download the entire template repository as a ZIP:
 
-1. It resolves the selected branch or tag to an immutable Git commit SHA.
-2. It downloads the manifest and Git tree for that exact commit.
-3. It selects files beneath the chosen frontend path, chosen backend path, shared component paths, and paths declared in `files.include`.
-4. It removes files matching `files.exclude` and does not follow symbolic links.
-5. It downloads only those selected file contents from GitHub's raw-content endpoint, with bounded concurrency and retries.
-6. It writes each file into the same relative path in the generated project.
-7. It writes a project README describing the selected stack.
+1. Resolve the selected branch or tag to an immutable Git commit SHA.
+2. Retrieve the manifest and Git tree for that exact commit.
+3. Select files under the chosen frontend, chosen backend, shared component directories and explicit include paths.
+4. Exclude configured path segments and do not follow symbolic links.
+5. Download selected file contents from GitHub's raw-content endpoint with bounded concurrency and retries.
+6. Write files at their corresponding relative paths in the generated project.
+7. Generate a root README describing the selected stack and its startup/deployment commands.
 
-Resolving the ref to a commit SHA ensures the manifest, file list and file contents all come from the same repository snapshot even if the branch moves during generation.
+Resolving the ref to a commit SHA keeps the manifest, tree and downloaded file contents on the same repository snapshot if the branch moves during generation. The Git tree API supplies paths and blob metadata; the CLI separately fetches only the selected file contents.
 
-The Git tree API returns paths and blob metadata; it does not return the contents of every file. The CLI therefore fetches only the selected file contents. This uses more HTTP requests than a ZIP download, but transfers fewer irrelevant files and avoids downloading alternative implementations.
+## Developer tooling
 
-Older manifests without technology option arrays retain a legacy ZIP fallback for backward compatibility.
+The current template manifest declares:
 
-## Developer tooling choices
+- React, Vue and Express: ESLint or Biome, with ESLint as the default.
+- FastAPI: Ruff as its only declared linter.
+- Prettier: optional formatting for the selected frontend and, for Express, the backend.
+- Ruff formatting: optional for FastAPI; it adds the Ruff format configuration to pyproject.toml.
+- Biome's Vue single-file-component support is experimental and is enabled in the generated Biome configuration.
 
-The template manifest declares supported tools per technology. If more than one linter is supported for a selected stack, the interactive CLI asks which one to use. React, Vue and Express currently offer ESLint or Biome. FastAPI uses Ruff as its sole declared linter, so no unnecessary choice is shown.
+Interactive mode asks about available linter alternatives and optional formatters. Use the linter flags, **--prettier**, **--ruff-format** and **--no-interactive** for non-interactive generation. If tooling changes package dependencies, the CLI removes the affected JavaScript package-lock.json so the user can regenerate it with npm install.
 
-Choose linters non-interactively with flags:
+## Tests and CI
 
-```bash
-cdis create portal --frontend react --backend express --frontend-linter biome --backend-linter eslint
-```
+Run the local unit and component tests:
 
-Prettier and Ruff formatting are optional additions. Interactive mode asks whether to add them; non-interactive mode accepts `--prettier` and `--ruff-format`. Choosing Biome replaces the ESLint setup for that selected JavaScript/TypeScript project. Biome's Vue single-file component support is experimental and is explicitly enabled in the generated configuration.
-
-After selecting Biome or Prettier, run `npm install` in each affected JavaScript/TypeScript project. FastAPI developers can run `ruff format .` when Ruff formatting is enabled.
-
-## Tests
-
-```bash
+~~~bash
+npm ci
 npm test
-```
+~~~
+
+The GitHub Actions workflow also runs live GitHub integration tests:
+- Component-download integration test with CDIS_LIVE_TESTS=1.
+- Full live project-generation test with CDIS_FULL_LIVE_TESTS=1.
+
+These live tests run in CI against the configured public template repository. A local **npm test** does not enable those live-test flags.
+
+## Legacy template snapshot
+
+The **test/** directory contains an older, monolithic React + Express template snapshot with a legacy manifest shape. Its README files describe that snapshot only. It is not the canonical modular template source used by default; new project generation uses **mal-func/cdis-template-edit** unless the template source is explicitly overridden.
