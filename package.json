@@ -3,7 +3,6 @@
   "type": "module",
   "version": "1.0.0",
   "description": "CDIS project template manager",
-  "main": "src/index.js",
   "bin": {
     "cdis": "./bin/cdis.js"
   },
