@@ -173,3 +173,7 @@ These live tests run in CI against the configured public template repository. A 
 ## Legacy template snapshot
 
 The **test/** directory contains an older, monolithic React + Express template snapshot with a legacy manifest shape. Its README files describe that snapshot only. It is not the canonical modular template source used by default; new project generation uses **mal-func/cdis-template-edit** unless the template source is explicitly overridden.
+
+## Troubleshooting GitHub API responses
+
+The modern downloader resolves branches and tags and reads the Git tree through GitHub's public REST API. These requests are currently made without an authentication token. If template resolution or tree retrieval returns HTTP 403, first confirm that the configured repository is public and accessible, then check whether GitHub's unauthenticated API rate limit has been reached. A 403 at this stage is an API-access failure; it does not by itself indicate an invalid manifest or broken template files. The live integration tests use the same public GitHub API and can be affected by this external limit even when the local unit tests pass.
