@@ -238,7 +238,7 @@ async function createProject() {
             writeProjectReadme(destination, manifest, selection, projectName);
             console.log(`Skipped ${result.skippedFiles} files outside the selected components.`);
             if (tooling.frontendLinter === "biome" || tooling.backendLinter === "biome" || tooling.prettier) {
-                console.log("Tooling dependencies changed. Run npm install in each affected JavaScript/TypeScript project before using npm scripts.");
+                console.log("Updated JavaScript tooling dependencies and regenerated the affected package-lock.json files.");
             }
         } else {
             if (frontend || backend || frontendLinter || backendLinter || prettier || ruffFormat) {
