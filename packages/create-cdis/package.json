@@ -11,7 +11,8 @@
     "README.md"
   ],
   "engines": {
-    "node": ">=22"
+    "node": ">=22.9.0",
+    "npm": ">=10.0.0"
   },
   "dependencies": {
     "cdis-template": "^1.0.0"
