@@ -14,7 +14,7 @@
     "node": ">=22"
   },
   "dependencies": {
-    "cdis-cli": "^1.0.0"
+    "cdis-template": "^1.0.0"
   },
   "keywords": [
     "cdis",
