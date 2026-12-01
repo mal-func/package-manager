@@ -1,6 +1,6 @@
 # create-cdis
 
-**create-cdis** is the npm initializer for CDIS. It is a lightweight launcher around the separately published **cdis-cli** package; project generation and template inspection are implemented by the core CLI.
+**create-cdis** is the npm initializer for CDIS. It is a lightweight launcher around the separately published **cdis-template** package; project generation and template inspection are implemented by the core CLI.
 
 ## Requirements
 
@@ -39,4 +39,4 @@ npm create cdis@latest -- template info
 npm create cdis@latest -- template versions
 ~~~
 
-The initializer depends on a compatible published **cdis-cli** version. Installing the initializer does not install a second, separate generator implementation.
+The initializer depends on a compatible published **cdis-template** version. Installing the initializer does not install a second, separate generator implementation.

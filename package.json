@@ -1,5 +1,5 @@
 {
-  "name": "cdis-cli",
+  "name": "cdis-template",
   "type": "module",
   "version": "1.0.0",
   "description": "CDIS project template manager",

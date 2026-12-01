@@ -245,7 +245,7 @@ async function createProject() {
                 throw new Error("This template version does not support technology/tooling selection.");
             }
             console.log("This is a legacy template manifest; using the legacy full-template download path.");
-            stagingDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "cdis-cli-"));
+            stagingDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "cdis-template-"));
             const zipPath = path.join(stagingDirectory, "template.zip");
             const extracted = path.join(stagingDirectory, "template");
             await downloadTemplate(zipPath, ref, refType);
@@ -277,7 +277,7 @@ try {
         case "version":
         case "--version":
         case "-v":
-            console.log(`CDIS CLI v${CLI_VERSION}`);
+            console.log(`CDIS Template v${CLI_VERSION}`);
             break;
         case "create":
             await createProject();
