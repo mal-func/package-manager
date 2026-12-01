@@ -18,6 +18,7 @@ jobs:
           node-version: 22.13.1
           cache: npm
       - name: Verify the npm 10 compatibility test runtime
+        shell: bash
         run: |
           node --version
           npm --version
