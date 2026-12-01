@@ -1,6 +1,6 @@
-# CDIS CLI
+# CDIS Template
 
-CDIS CLI is the project generator and template manager for the canonical [CDIS engineering template](https://github.com/mal-func/cdis-template-edit). It downloads the selected frontend and backend implementations, shared project components and generated-project CI workflow.
+CDIS Template is the project generator and template manager for the canonical [CDIS engineering template](https://github.com/mal-func/cdis-template-edit). It downloads the selected frontend and backend implementations, shared project components and generated-project CI workflow.
 
 The current template offers React or Vue frontends and Express or FastAPI backends. React + Express are the defaults; the template manifest declares all four combinations.
 
@@ -27,7 +27,7 @@ npm create cdis@latest -- portal --frontend react --backend fastapi
 npm create cdis@latest -- portal --frontend vue --backend fastapi
 ~~~
 
-The initializer is a small launcher for the separately published **cdis-cli** package. Project generation and template commands are implemented by the core CLI, not duplicated in the initializer.
+The initializer is a small launcher for the separately published **cdis-template** package. Project generation and template commands are implemented by the core CLI, not duplicated in the initializer.
 
 See [packages/create-cdis/README.md](packages/create-cdis/README.md) for initializer-specific usage.
 
@@ -44,7 +44,7 @@ node bin/cdis.js template versions
 node bin/cdis.js create portal --frontend vue --backend fastapi
 ~~~
 
-After installing the core package globally with **npm install --global cdis-cli**, use the **cdis** command instead of **node bin/cdis.js**.
+After installing the core package globally with **npm install --global cdis-template**, use the **cdis** command instead of **node bin/cdis.js**.
 
 ## Commands and options
 
