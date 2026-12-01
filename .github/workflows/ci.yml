@@ -15,8 +15,14 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 22.13.1
           cache: npm
+      - name: Verify the npm 10 compatibility test runtime
+        run: |
+          node --version
+          npm --version
+          node -e "if (Number(process.versions.node.split('.')[0]) !== 22) process.exit(1)"
+          node -e "if (Number(require('child_process').execSync('npm --version').toString().split('.')[0]) !== 10) process.exit(1)"
       - name: Install CLI dependencies
         run: npm ci
       - name: Run CLI tests
