@@ -82,6 +82,7 @@ test("applies optional Prettier scripts and configuration to generated JavaScrip
             }));
         }
 
+        const regenerated = [];
         applyToolingSelection(root, {
             frontend: { id: "react", path: "front-end/react" },
             backend: { id: "express", path: "back-end/express" }
@@ -90,7 +91,15 @@ test("applies optional Prettier scripts and configuration to generated JavaScrip
             backendLinter: "eslint",
             prettier: true,
             ruffFormat: false
+        }, {
+            regenerate: directory => {
+                regenerated.push(directory);
+                fs.writeFileSync(path.join(directory, "package-lock.json"), "{}\\n");
+            }
         });
+        assert.deepEqual(regenerated.sort(), [frontend, backend].sort());
+        assert.equal(fs.existsSync(path.join(frontend, "package-lock.json")), true);
+        assert.equal(fs.existsSync(path.join(backend, "package-lock.json")), true);
 
         for (const directory of [frontend, backend]) {
             const pkg = JSON.parse(fs.readFileSync(path.join(directory, "package.json"), "utf8"));
@@ -101,6 +110,48 @@ test("applies optional Prettier scripts and configuration to generated JavaScrip
             assert.equal(fs.existsSync(path.join(directory, ".prettierignore")), true);
             const prettierConfig = JSON.parse(fs.readFileSync(path.join(directory, ".prettierrc.json"), "utf8"));
             assert.equal(prettierConfig.singleQuote, false);
+        }
+    } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+    }
+});
+
+
+test("regenerates lockfiles after Biome removes ESLint dependencies", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "cdis-biome-lockfile-test-"));
+    try {
+        const frontend = path.join(root, "front-end/react");
+        const backend = path.join(root, "back-end/express");
+        for (const directory of [frontend, backend]) {
+            fs.mkdirSync(directory, { recursive: true });
+            fs.writeFileSync(path.join(directory, "package.json"), JSON.stringify({
+                scripts: { lint: "eslint ." },
+                devDependencies: { eslint: "^9.0.0" }
+            }));
+        }
+
+        const regenerated = [];
+        applyToolingSelection(root, {
+            frontend: { id: "react", path: "front-end/react" },
+            backend: { id: "express", path: "back-end/express" }
+        }, {
+            frontendLinter: "biome",
+            backendLinter: "biome",
+            prettier: false,
+            ruffFormat: false
+        }, {
+            regenerate: directory => {
+                regenerated.push(directory);
+                fs.writeFileSync(path.join(directory, "package-lock.json"), "{}\\n");
+            }
+        });
+
+        assert.deepEqual(regenerated.sort(), [frontend, backend].sort());
+        for (const directory of [frontend, backend]) {
+            const pkg = JSON.parse(fs.readFileSync(path.join(directory, "package.json"), "utf8"));
+            assert.ok(pkg.devDependencies["@biomejs/biome"]);
+            assert.equal(pkg.devDependencies.eslint, undefined);
+            assert.equal(fs.existsSync(path.join(directory, "package-lock.json")), true);
         }
     } finally {
         fs.rmSync(root, { recursive: true, force: true });
