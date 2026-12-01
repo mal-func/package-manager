@@ -94,7 +94,7 @@ test("applies optional Prettier scripts and configuration to generated JavaScrip
         }, {
             regenerate: directory => {
                 regenerated.push(directory);
-                fs.writeFileSync(path.join(directory, "package-lock.json"), "{}\\n");
+                fs.writeFileSync(path.join(directory, "package-lock.json"), "{}\n");
             }
         });
         assert.deepEqual(regenerated.sort(), [frontend, backend].sort());
@@ -142,7 +142,7 @@ test("regenerates lockfiles after Biome removes ESLint dependencies", () => {
         }, {
             regenerate: directory => {
                 regenerated.push(directory);
-                fs.writeFileSync(path.join(directory, "package-lock.json"), "{}\\n");
+                fs.writeFileSync(path.join(directory, "package-lock.json"), "{}\n");
             }
         });
 
