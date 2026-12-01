@@ -23,7 +23,7 @@ test("cdis help and cdis --help show the command list", () => {
 test("cdis version prints the CLI version", () => {
     const result = runCli("version");
     assert.equal(result.status, 0);
-    assert.match(result.stdout, /CDIS CLI v/);
+    assert.match(result.stdout, /CDIS Template v/);
 });
 
 test("cdis create --help shows create options without downloading a template", () => {
