@@ -102,3 +102,80 @@ test("cdis create generates projects for all four supported frontend/backend com
         }
     }
 });
+
+
+test("generated Biome + Prettier projects retain lockfiles that install with npm 10", {
+    skip: process.env.CDIS_FULL_LIVE_TESTS !== "1",
+    timeout: 900000
+}, () => {
+    const projectName = "generated-biome-prettier";
+    const workingDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "cdis-tooling-create-"));
+    const projectDirectory = path.join(workingDirectory, projectName);
+
+    try {
+        const create = spawnSync(
+            process.execPath,
+            [
+                cliPath,
+                "create",
+                projectName,
+                "--frontend",
+                "react",
+                "--backend",
+                "express",
+                "--frontend-linter",
+                "biome",
+                "--backend-linter",
+                "biome",
+                "--prettier"
+            ],
+            {
+                cwd: workingDirectory,
+                encoding: "utf8",
+                timeout: 360000,
+                maxBuffer: 10 * 1024 * 1024
+            }
+        );
+
+        assert.equal(create.status, 0, `CLI failed:\n${create.stdout}\n${create.stderr}`);
+
+        const frontend = path.join(projectDirectory, "front-end/react");
+        const backend = path.join(projectDirectory, "back-end/express");
+        for (const directory of [frontend, backend]) {
+            const packageJson = JSON.parse(fs.readFileSync(path.join(directory, "package.json"), "utf8"));
+            const lockPath = path.join(directory, "package-lock.json");
+            assert.equal(fs.existsSync(lockPath), true, `expected regenerated lockfile in ${directory}`);
+            const lock = JSON.parse(fs.readFileSync(lockPath, "utf8"));
+            assert.equal(lock.lockfileVersion, 3);
+            assert.ok(lock.packages[""].devDependencies["@biomejs/biome"]);
+            assert.ok(lock.packages[""].devDependencies.prettier);
+            assert.ok(packageJson.devDependencies["@biomejs/biome"]);
+            assert.ok(packageJson.devDependencies.prettier);
+        }
+
+        // CI deliberately uses Node 22.13/npm 10.9 here: npm 10 must be able
+        // to consume the lockfiles generated with npm 11 without legacy flags.
+        const npmExecutable = process.platform === "win32" ? "npm.cmd" : "npm";
+        for (const directory of [frontend, backend]) {
+            const install = spawnSync(
+                npmExecutable,
+                ["ci", "--no-audit", "--no-fund"],
+                {
+                    cwd: directory,
+                    encoding: "utf8",
+                    timeout: 360000,
+                    maxBuffer: 10 * 1024 * 1024,
+                    windowsHide: true,
+                    shell: process.platform === "win32"
+                }
+            );
+            assert.equal(
+                install.status,
+                0,
+                `npm ci failed in ${directory}:\n${install.stdout}\n${install.stderr}`
+            );
+        }
+    } finally {
+        fs.rmSync(workingDirectory, { recursive: true, force: true });
+    }
+});

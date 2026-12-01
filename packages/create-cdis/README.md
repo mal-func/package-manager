@@ -4,8 +4,8 @@
 
 ## Requirements
 
-- Node.js 22 or newer
-- npm
+- Node.js 22.9 or newer
+- npm 10 or newer
 
 ## Usage
 
