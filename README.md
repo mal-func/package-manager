@@ -6,8 +6,8 @@ The current template offers React or Vue frontends and Express or FastAPI backen
 
 ## Requirements
 
-- Node.js 22 or newer
-- npm
+- Node.js 22.9 or newer
+- npm 10 or newer
 - Internet access to the public GitHub template repository
 
 ## Create a project
@@ -155,7 +155,7 @@ The current template manifest declares:
 - Ruff formatting: optional for FastAPI; it adds the Ruff format configuration to pyproject.toml.
 - Biome's Vue single-file-component support is experimental and is enabled in the generated Biome configuration.
 
-Interactive mode asks about available linter alternatives and optional formatters. Use the linter flags, **--prettier**, **--ruff-format** and **--no-interactive** for non-interactive generation. If tooling changes package dependencies, the CLI removes the affected JavaScript package-lock.json so the user can regenerate it with npm install.
+Interactive mode asks about available linter alternatives and optional formatters. Use the linter flags, **--prettier**, **--ruff-format** and **--no-interactive** for non-interactive generation. When Biome or Prettier changes JavaScript dependencies, the CLI regenerates each affected package-lock.json with a temporary npm 11.6+ invocation. This keeps the lockfile consistent with package.json and avoids asking users to regenerate it themselves. The generated lockfile can then be installed with the user's normal npm version (npm 10+).
 
 ## Tests and CI
 
