@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 
 const BIOME_VERSION = "^2.6.9";
 const PRETTIER_VERSION = "^3.6.2";
-const LOCKFILE_NPM_VERSION = "^11.6.0";
+const LOCKFILE_NPM_VERSION = "11.6.0";
 
 function optionsFor(manifest, area, id, capability) {
     return manifest.tooling?.[area]?.[id]?.[capability]?.options ?? [];
