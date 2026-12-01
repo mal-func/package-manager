@@ -1,8 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 
 const BIOME_VERSION = "^2.6.9";
 const PRETTIER_VERSION = "^3.6.2";
+const LOCKFILE_NPM_VERSION = "^11.6.0";
 
 function optionsFor(manifest, area, id, capability) {
     return manifest.tooling?.[area]?.[id]?.[capability]?.options ?? [];
@@ -44,6 +46,44 @@ function writePackage(packagePath, value) {
     fs.writeFileSync(packagePath, `${JSON.stringify(value, null, 2)}\n`);
 }
 
+// npm 10.9.x can crash in Arborist's peer-set construction for some valid
+// dependency graphs (including the template's Vitest 4.1 graph). Use npm 11
+// only to create the lockfile; the generated project can still be installed
+// with npm 10 because its lockfile is already complete and consistent.
+export function regenerateLockfile(projectDirectory) {
+    const executable = process.platform === "win32" ? "npx.cmd" : "npx";
+    const args = [
+        "--yes",
+        `npm@${LOCKFILE_NPM_VERSION}`,
+        "install",
+        "--package-lock-only",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund"
+    ];
+    const result = spawnSync(executable, args, {
+        cwd: projectDirectory,
+        encoding: "utf8",
+        windowsHide: true,
+        shell: process.platform === "win32",
+        timeout: 300000,
+        maxBuffer: 10 * 1024 * 1024,
+        env: { ...process.env, npm_config_update_notifier: "false" }
+    });
+
+    if (result.error || result.status !== 0) {
+        const detail = result.error?.message || result.stderr?.trim() || result.stdout?.trim() || `exit code ${result.status}`;
+        throw new Error(
+            `Could not regenerate package-lock.json in '${projectDirectory}' using npm ${LOCKFILE_NPM_VERSION}. ${detail}`
+        );
+    }
+
+    const lockPath = path.join(projectDirectory, "package-lock.json");
+    if (!fs.existsSync(lockPath)) {
+        throw new Error(`npm completed without creating '${lockPath}'.`);
+    }
+}
+
 function useBiome(projectDirectory, technologyId) {
     const packagePath = path.join(projectDirectory, "package.json");
     const packageJson = readPackage(packagePath);
@@ -73,7 +113,6 @@ function useBiome(projectDirectory, technologyId) {
     };
     if (technologyId === "vue") biomeConfig.html = { experimentalFullSupportEnabled: true, formatter: { enabled: false } };
     fs.writeFileSync(path.join(projectDirectory, "biome.json"), `${JSON.stringify(biomeConfig, null, 2)}\n`);
-    removeLockfile(projectDirectory);
 }
 
 function addPrettier(projectDirectory) {
@@ -92,12 +131,6 @@ function addPrettier(projectDirectory) {
         "printWidth": 100
     }, null, 2)}\n`);
     fs.writeFileSync(path.join(projectDirectory, ".prettierignore"), "node_modules\ndist\ncoverage\n");
-    removeLockfile(projectDirectory);
-}
-
-function removeLockfile(projectDirectory) {
-    const lockPath = path.join(projectDirectory, "package-lock.json");
-    if (fs.existsSync(lockPath)) fs.rmSync(lockPath, { force: true });
 }
 
 function enableRuffFormat(projectDirectory) {
@@ -112,17 +145,39 @@ function enableRuffFormat(projectDirectory) {
     fs.writeFileSync(pyprojectPath, content);
 }
 
-export function applyToolingSelection(destination, technologySelection, toolingSelection) {
+export function applyToolingSelection(
+    destination,
+    technologySelection,
+    toolingSelection,
+    { regenerate = regenerateLockfile } = {}
+) {
     const frontendDirectory = path.join(destination, technologySelection.frontend.path);
     const backendDirectory = path.join(destination, technologySelection.backend.path);
+    const changedJavaScriptProjects = new Set();
 
-    if (toolingSelection.frontendLinter === "biome") useBiome(frontendDirectory, technologySelection.frontend.id);
-    if (toolingSelection.backendLinter === "biome") useBiome(backendDirectory, technologySelection.backend.id);
+    if (toolingSelection.frontendLinter === "biome") {
+        useBiome(frontendDirectory, technologySelection.frontend.id);
+        changedJavaScriptProjects.add(frontendDirectory);
+    }
+    if (toolingSelection.backendLinter === "biome") {
+        useBiome(backendDirectory, technologySelection.backend.id);
+        changedJavaScriptProjects.add(backendDirectory);
+    }
     if (toolingSelection.prettier) {
         addPrettier(frontendDirectory);
-        if (technologySelection.backend.id === "express") addPrettier(backendDirectory);
+        changedJavaScriptProjects.add(frontendDirectory);
+        if (technologySelection.backend.id === "express") {
+            addPrettier(backendDirectory);
+            changedJavaScriptProjects.add(backendDirectory);
+        }
     }
     if (toolingSelection.ruffFormat && technologySelection.backend.id === "fastapi") {
         enableRuffFormat(backendDirectory);
+    }
+
+    // Regenerate only after all package.json mutations so each lockfile
+    // describes the final dependency graph and remains usable with npm ci.
+    for (const projectDirectory of changedJavaScriptProjects) {
+        regenerate(projectDirectory);
     }
 }
