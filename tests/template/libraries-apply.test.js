@@ -51,7 +51,7 @@ test("configures PrimeVue in the Vue application entry point", () => {
             'import { createApp } from "vue";',
             'import App from "./App.vue";',
             'createApp(App).use(createPinia()).mount("#app");'
-        ].join("\\n"));
+        ].join("\n"));
         applyLibrarySelection(root, {
             frontend: { id: "vue", path: "front-end/vue" },
             backend: { id: "fastapi", path: "back-end/fastapi" }
