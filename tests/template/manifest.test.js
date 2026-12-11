@@ -90,7 +90,8 @@ test("rejects tooling options without exactly one default", () => {
     assert.throws(() => validateManifest(value), /exactly one default option/);
 });
 
-\ntest("accepts manifest-declared frontend and backend libraries", () => {
+
+test("accepts manifest-declared frontend and backend libraries", () => {
     const value = structuredClone(valid);
     value.libraries = {
         frontends: { react: { ui: { options: [
