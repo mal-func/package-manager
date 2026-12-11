@@ -12,7 +12,8 @@ import { fetchTemplateSnapshot, downloadSelectedComponents } from "../src/templa
 import { downloadTemplate } from "../src/template/download.js";
 import { extractTemplate } from "../src/template/extract.js";
 import { resolveTechnologySelection } from "../src/template/selection.js";
-import { resolveToolingSelection, applyToolingSelection } from "../src/template/tooling.js";\nimport { resolveLibrarySelection, applyLibrarySelection } from "../src/template/libraries.js";
+import { resolveToolingSelection, applyToolingSelection } from "../src/template/tooling.js";
+import { resolveLibrarySelection, applyLibrarySelection } from "../src/template/libraries.js";
 import { promptForProjectName, promptForTechnologies, promptForTooling, promptForLibraries } from "../src/cli/prompts.js";
 import { assembleTemplate, writeProjectReadme } from "../src/template/assemble.js";
 
@@ -191,7 +192,8 @@ async function createProject() {
     const frontend = getOption("--frontend");
     const backend = getOption("--backend");
     const frontendLinter = getOption("--frontend-linter");
-    const backendLinter = getOption("--backend-linter");\n    const frontendUi = getOption("--frontend-ui");\n    const backendValidation = getOption("--backend-validation");
+    const backendLinter = getOption("--backend-linter");\n    const frontendUi = getOption("--frontend-ui");
+    const backendValidation = getOption("--backend-validation");
     const prettier = args.includes("--prettier");
     const ruffFormat = args.includes("--ruff-format");
     let stagingDirectory;
@@ -209,7 +211,11 @@ async function createProject() {
             const requestedTools = shouldPrompt
                 ? await promptForTooling(manifest, selection, { frontendLinter, backendLinter, prettier, ruffFormat })
                 : { frontendLinter, backendLinter, prettier, ruffFormat };
-            const tooling = resolveToolingSelection(manifest, selection, requestedTools);\n            const requestedLibraries = shouldPrompt\n                ? await promptForLibraries(manifest, selection, { frontendUi, backendValidation })\n                : { frontendUi, backendValidation };\n            const libraries = resolveLibrarySelection(manifest, selection, requestedLibraries);
+            const tooling = resolveToolingSelection(manifest, selection, requestedTools);
+            const requestedLibraries = shouldPrompt
+                ? await promptForLibraries(manifest, selection, { frontendUi, backendValidation })
+                : { frontendUi, backendValidation };
+            const libraries = resolveLibrarySelection(manifest, selection, requestedLibraries);
 
             console.log(`Template: ${manifest.name} (${ref}, ${snapshot.sha.slice(0, 7)})`);
             console.log(`Selected frontend: ${selection.frontend.id}`);
@@ -217,7 +223,8 @@ async function createProject() {
             console.log(`Frontend linter: ${tooling.frontendLinter || "not applicable"}`);
             console.log(`Backend linter: ${tooling.backendLinter || "not applicable"}`);
             if (tooling.prettier) console.log("Optional formatter: Prettier");
-            if (tooling.ruffFormat) console.log("Optional formatter: Ruff");\n            console.log(`Frontend UI library: ${libraries.frontendUi || "not applicable"}`);\n            console.log(`Backend validation library: ${libraries.backendValidation || "not applicable"}`);
+            if (tooling.ruffFormat) console.log("Optional formatter: Ruff");
+            console.log(`Frontend UI library: ${libraries.frontendUi || "not applicable"}`);\n            console.log(`Backend validation library: ${libraries.backendValidation || "not applicable"}`);
 
             if (!selection.compatibilityChecked) {
                 console.warn("Warning: this manifest has no compatibility map; this combination has not been compatibility-validated.");
@@ -234,7 +241,8 @@ async function createProject() {
                     }
                 }
             );
-            applyToolingSelection(destination, selection, tooling);\n            applyLibrarySelection(destination, selection, libraries);
+            applyToolingSelection(destination, selection, tooling);
+            applyLibrarySelection(destination, selection, libraries);
             writeProjectReadme(destination, manifest, selection, projectName);
             console.log(`Skipped ${result.skippedFiles} files outside the selected components.`);
             if (tooling.frontendLinter === "biome" || tooling.backendLinter === "biome" || tooling.prettier) {
