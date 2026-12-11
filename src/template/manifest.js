@@ -88,7 +88,7 @@ function validateLibraries(libraries, frontendIds, backendIds) {
                             throw new Error(`Library option '${option.id}' has invalid ${field}.`);
                         }
                     }
-                    if (option.setup !== undefined && !["primevue", "element-plus"].includes(option.setup)) throw new Error(`Library option '${option.id}' has unsupported setup '${option.setup}'.`);
+                    if (option.setup !== undefined && !["primevue", "element-plus", "chakra", "mantine", "mui", "vuetify", "quasar"].includes(option.setup)) throw new Error(`Library option '${option.id}' has unsupported setup '${option.setup}'.`);
                 }
                 if (defaults !== 1) throw new Error(`Libraries '${technologyId}.${capability}' must declare exactly one default option.`);
             }
