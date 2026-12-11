@@ -69,7 +69,7 @@ test("configures PrimeVue in the Vue application entry point", () => {
 test("configures Chakra UI and Mantine React providers", () => {
     for (const [library, expected] of [
         ["chakra", /ChakraProvider value=\{defaultSystem\}/],
-        ["mantine", /MantineProvider/]
+        ["mantine", /MantineProvider/],\n        ["mui", /ThemeProvider theme=\\{cdisTheme\\}/]
     ]) {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), `cdis-${library}-`));
         try {
@@ -88,7 +88,7 @@ test("configures Chakra UI and Mantine React providers", () => {
             }, { regenerate: () => {} });
             const source = fs.readFileSync(path.join(react, "src/main.tsx"), "utf8");
             assert.match(source, expected);
-            assert.match(source, new RegExp(`from "@${library === "chakra" ? "chakra-ui/react" : "mantine/core"}"`));
+            assert.match(source, new RegExp(`from "@${library === "chakra" ? "chakra-ui/react" : library === "mantine" ? "mantine/core" : "mui/material/styles"}"`));\n            if (library === "mui") assert.match(source, /const cdisTheme = createTheme\\(\\)/);
         } finally {
             fs.rmSync(root, { recursive: true, force: true });
         }
