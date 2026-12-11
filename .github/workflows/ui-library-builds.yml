@@ -1,0 +1,66 @@
+name: Generated UI library builds
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  generated-frontend-build:
+    name: ${{ matrix.frontend }} / ${{ matrix.library }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - frontend: react
+            library: mui
+          - frontend: react
+            library: chakra
+          - frontend: react
+            library: antd
+          - frontend: react
+            library: mantine
+          - frontend: vue
+            library: primevue
+          - frontend: vue
+            library: element-plus
+          - frontend: vue
+            library: vuetify
+          - frontend: vue
+            library: quasar
+          - frontend: vue
+            library: naive-ui
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22.13.1
+          cache: npm
+
+      - name: Install CLI dependencies
+        run: npm ci
+
+      - name: Generate project using the matching template feature branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CDIS_TEMPLATE_REPOSITORY: mal-func/cdis-template-edit
+        run: |
+          node bin/cdis.js create ui-library-smoke \
+            --branch feat/selectable-frontend-backend-libraries \
+            --frontend ${{ matrix.frontend }} \
+            --backend fastapi \
+            --frontend-ui ${{ matrix.library }} \
+            --no-interactive
+
+      - name: Install generated frontend dependencies and build
+        working-directory: ui-library-smoke/front-end/${{ matrix.frontend }}
+        run: |
+          npm ci
+          npm run build
