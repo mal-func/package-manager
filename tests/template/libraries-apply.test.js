@@ -85,7 +85,7 @@ test("configures Chakra UI and Mantine React providers", () => {
                 'import { createRoot } from "react-dom/client";',
                 'import App from "./app/App";',
                 'createRoot(document.getElementById("root")!).render(<React.StrictMode><App /></React.StrictMode>);'
-            ].join("\\n"));
+            ].join("\n"));
             applyLibrarySelection(root, {
                 frontend: { id: "react", path: "front-end/react" },
                 backend: { id: "fastapi", path: "back-end/fastapi" }
@@ -118,12 +118,12 @@ test("configures Vuetify and Quasar in the Vue app and Vite", () => {
                 'import App from "./App.vue";',
                 'const queryClient = {};',
                 'createApp(App).use(createPinia()).use(router).mount("#app");'
-            ].join("\\n"));
+            ].join("\n"));
             fs.writeFileSync(path.join(vue, "vite.config.ts"), [
                 'import { defineConfig } from "vitest/config";',
                 'import vue from "@vitejs/plugin-vue";',
                 'export default defineConfig({ plugins: [vue()] });'
-            ].join("\\n"));
+            ].join("\n"));
             applyLibrarySelection(root, {
                 frontend: { id: "vue", path: "front-end/vue" },
                 backend: { id: "fastapi", path: "back-end/fastapi" }
