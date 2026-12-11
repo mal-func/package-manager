@@ -47,10 +47,11 @@ test("configures PrimeVue in the Vue application entry point", () => {
         const vue = path.join(root, "front-end/vue");
         fs.mkdirSync(path.join(vue, "src"), { recursive: true });
         fs.writeFileSync(path.join(vue, "package.json"), JSON.stringify({ dependencies: { vue: "^3.5.0" } }));
-        fs.writeFileSync(path.join(vue, "src/main.ts"), 'import { createApp } from "vue";
-import App from "./App.vue";
-createApp(App).use(createPinia()).mount("#app");
-');
+        fs.writeFileSync(path.join(vue, "src/main.ts"), [
+            'import { createApp } from "vue";',
+            'import App from "./App.vue";',
+            'createApp(App).use(createPinia()).mount("#app");'
+        ].join("\\n"));
         applyLibrarySelection(root, {
             frontend: { id: "vue", path: "front-end/vue" },
             backend: { id: "fastapi", path: "back-end/fastapi" }
