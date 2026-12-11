@@ -89,3 +89,36 @@ test("rejects tooling options without exactly one default", () => {
     };
     assert.throws(() => validateManifest(value), /exactly one default option/);
 });
+
+\ntest("accepts manifest-declared frontend and backend libraries", () => {
+    const value = structuredClone(valid);
+    value.libraries = {
+        frontends: { react: { ui: { options: [
+            { id: "none", default: true, dependencies: {} },
+            { id: "mui", default: false, dependencies: { "@mui/material": "^7.3.1" } }
+        ] } } },
+        backends: { express: { validation: { options: [
+            { id: "zod", default: true, dependencies: {} },
+            { id: "joi", default: false, dependencies: { joi: "^18.0.1" } }
+        ] } } }
+    };
+    assert.equal(validateManifest(value), value);
+});
+
+test("rejects library declarations without exactly one default", () => {
+    const value = structuredClone(valid);
+    value.libraries = {
+        frontends: { react: { ui: { options: [
+            { id: "none", default: false }, { id: "mui", default: false }
+        ] } } }
+    };
+    assert.throws(() => validateManifest(value), /exactly one default option/);
+});
+
+test("rejects library options referencing unknown technology IDs", () => {
+    const value = structuredClone(valid);
+    value.libraries = {
+        frontends: { angular: { ui: { options: [{ id: "none", default: true }] } } }
+    };
+    assert.throws(() => validateManifest(value), /unknown technology 'angular'/);
+});
