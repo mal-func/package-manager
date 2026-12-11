@@ -12,8 +12,8 @@ import { fetchTemplateSnapshot, downloadSelectedComponents } from "../src/templa
 import { downloadTemplate } from "../src/template/download.js";
 import { extractTemplate } from "../src/template/extract.js";
 import { resolveTechnologySelection } from "../src/template/selection.js";
-import { resolveToolingSelection, applyToolingSelection } from "../src/template/tooling.js";
-import { promptForProjectName, promptForTechnologies, promptForTooling } from "../src/cli/prompts.js";
+import { resolveToolingSelection, applyToolingSelection } from "../src/template/tooling.js";\nimport { resolveLibrarySelection, applyLibrarySelection } from "../src/template/libraries.js";
+import { promptForProjectName, promptForTechnologies, promptForTooling, promptForLibraries } from "../src/cli/prompts.js";
 import { assembleTemplate, writeProjectReadme } from "../src/template/assemble.js";
 
 const CLI_VERSION = "1.0.0";
@@ -55,7 +55,7 @@ Create options:
   --frontend <id>             Select a frontend (default comes from the manifest)
   --backend <id>              Select a backend (default comes from the manifest)
   --frontend-linter <id>      Select frontend linter when alternatives exist
-  --backend-linter <id>       Select backend linter when alternatives exist
+  --backend-linter <id>       Select backend linter when alternatives exist\n  --frontend-ui <id>          Select a frontend UI library\n  --backend-validation <id>   Select an Express validation library
   --prettier                  Add optional Prettier formatting
   --ruff-format               Enable optional Ruff formatting for FastAPI
   --version <version>         Use a published template version
@@ -74,7 +74,7 @@ Examples:
   cdis create my-project
   cdis create
   cdis create my-project --frontend vue --backend express --backend-linter biome
-  cdis create my-project --frontend react --backend fastapi --prettier --ruff-format
+  cdis create my-project --frontend react --backend fastapi --prettier --ruff-format\n  cdis create my-project --frontend-ui mui --backend-validation joi
   cdis template versions
   cdis template info --branch main
   cdis help
@@ -91,7 +91,7 @@ Options:
   --frontend <id>          Frontend ID declared in cdis-template.json
   --backend <id>           Backend ID declared in cdis-template.json
   --frontend-linter <id>   Choose frontend linter when multiple are supported
-  --backend-linter <id>    Choose backend linter when multiple are supported
+  --backend-linter <id>    Choose backend linter when multiple are supported\n  --frontend-ui <id>       Choose a frontend UI library declared by the manifest\n  --backend-validation <id> Choose a backend validation library declared by the manifest
   --prettier               Add optional Prettier formatting
   --ruff-format            Enable optional Ruff formatting for FastAPI
   --no-interactive         Use manifest defaults and skip optional prompts
@@ -191,7 +191,7 @@ async function createProject() {
     const frontend = getOption("--frontend");
     const backend = getOption("--backend");
     const frontendLinter = getOption("--frontend-linter");
-    const backendLinter = getOption("--backend-linter");
+    const backendLinter = getOption("--backend-linter");\n    const frontendUi = getOption("--frontend-ui");\n    const backendValidation = getOption("--backend-validation");
     const prettier = args.includes("--prettier");
     const ruffFormat = args.includes("--ruff-format");
     let stagingDirectory;
@@ -209,7 +209,7 @@ async function createProject() {
             const requestedTools = shouldPrompt
                 ? await promptForTooling(manifest, selection, { frontendLinter, backendLinter, prettier, ruffFormat })
                 : { frontendLinter, backendLinter, prettier, ruffFormat };
-            const tooling = resolveToolingSelection(manifest, selection, requestedTools);
+            const tooling = resolveToolingSelection(manifest, selection, requestedTools);\n            const requestedLibraries = shouldPrompt\n                ? await promptForLibraries(manifest, selection, { frontendUi, backendValidation })\n                : { frontendUi, backendValidation };\n            const libraries = resolveLibrarySelection(manifest, selection, requestedLibraries);
 
             console.log(`Template: ${manifest.name} (${ref}, ${snapshot.sha.slice(0, 7)})`);
             console.log(`Selected frontend: ${selection.frontend.id}`);
@@ -217,7 +217,7 @@ async function createProject() {
             console.log(`Frontend linter: ${tooling.frontendLinter || "not applicable"}`);
             console.log(`Backend linter: ${tooling.backendLinter || "not applicable"}`);
             if (tooling.prettier) console.log("Optional formatter: Prettier");
-            if (tooling.ruffFormat) console.log("Optional formatter: Ruff");
+            if (tooling.ruffFormat) console.log("Optional formatter: Ruff");\n            console.log(`Frontend UI library: ${libraries.frontendUi || "not applicable"}`);\n            console.log(`Backend validation library: ${libraries.backendValidation || "not applicable"}`);
 
             if (!selection.compatibilityChecked) {
                 console.warn("Warning: this manifest has no compatibility map; this combination has not been compatibility-validated.");
@@ -234,14 +234,14 @@ async function createProject() {
                     }
                 }
             );
-            applyToolingSelection(destination, selection, tooling);
+            applyToolingSelection(destination, selection, tooling);\n            applyLibrarySelection(destination, selection, libraries);
             writeProjectReadme(destination, manifest, selection, projectName);
             console.log(`Skipped ${result.skippedFiles} files outside the selected components.`);
             if (tooling.frontendLinter === "biome" || tooling.backendLinter === "biome" || tooling.prettier) {
                 console.log("Updated JavaScript tooling dependencies and regenerated the affected package-lock.json files.");
             }
         } else {
-            if (frontend || backend || frontendLinter || backendLinter || prettier || ruffFormat) {
+            if (frontend || backend || frontendLinter || backendLinter || frontendUi || backendValidation || prettier || ruffFormat) {
                 throw new Error("This template version does not support technology/tooling selection.");
             }
             console.log("This is a legacy template manifest; using the legacy full-template download path.");
