@@ -166,6 +166,11 @@ The template manifest declares library choices for the selected stack. Interacti
 ~~~bash
 cdis create portal --frontend react --backend express --frontend-ui mui --backend-validation joi
 cdis create portal --frontend vue --backend fastapi --frontend-ui primevue
+cdis create portal --frontend react --backend express --frontend-ui chakra
+cdis create portal --frontend react --backend express --frontend-ui mantine
+cdis create portal --frontend vue --backend express --frontend-ui vuetify
+cdis create portal --frontend vue --backend express --frontend-ui quasar
+cdis create portal --frontend vue --backend express --frontend-ui naive-ui
 ~~~
 
 Current options:
