@@ -54,7 +54,7 @@ function regenerateLockfile(directory) {
 
 function prependImports(source, imports) {
     for (const statement of imports) {
-        if (!source.includes(statement)) source = statement + "\\n" + source;
+        if (!source.includes(statement)) source = statement + "\n" + source;
     }
     return source;
 }
@@ -81,7 +81,7 @@ function applyReactProvider(directory, provider) {
     const config = configs[provider];
     if (!config) return;
     source = prependImports(source, config.imports);
-    if (config.setup && !source.includes("const cdisTheme = createTheme()")) source = source.replace(/(createRoot\\([^;]+;)/, `const cdisTheme = createTheme();\\n$1`);
+    if (config.setup && !source.includes("const cdisTheme = createTheme()")) source = source.replace(/(createRoot\([^;]+;)/, `const cdisTheme = createTheme();\n$1`);
     if (!source.includes(config.wrapper)) source = source.replace("<App />", config.wrapper);
     fs.writeFileSync(mainFile, source);
 }
@@ -98,7 +98,7 @@ function applyVuePlugin(directory, plugin) {
         source = source.replace("createApp(App).use(createPinia())", "createApp(App).use(ElementPlus).use(createPinia())");
     } else if (plugin === "vuetify") {
         source = prependImports(source, ['import "vuetify/styles";', 'import { createVuetify } from "vuetify";', 'import * as components from "vuetify/components";', 'import * as directives from "vuetify/directives";']);
-        if (!source.includes("const cdisVuetify = createVuetify")) source = source.replace("const queryClient =", "const cdisVuetify = createVuetify({ components, directives });\\n\\nconst queryClient =");
+        if (!source.includes("const cdisVuetify = createVuetify")) source = source.replace("const queryClient =", "const cdisVuetify = createVuetify({ components, directives });\n\nconst queryClient =");
         source = source.replace("createApp(App).use(createPinia())", "createApp(App).use(cdisVuetify).use(createPinia())");
     } else if (plugin === "quasar") {
         source = prependImports(source, ['import { Quasar } from "quasar";', 'import "quasar/src/css/index.sass";']);
