@@ -123,3 +123,21 @@ test("rejects library options referencing unknown technology IDs", () => {
     };
     assert.throws(() => validateManifest(value), /unknown technology 'angular'/);
 });
+
+
+test("accepts supported UI provider and Vite setup declarations", () => {
+    const value = structuredClone(valid);
+    value.libraries = {
+        frontends: {
+            react: { ui: { options: [
+                { id: "none", default: true, dependencies: {} },
+                { id: "chakra", default: false, setup: "chakra", dependencies: { "@chakra-ui/react": "^3.0.0" } }
+            ] } },
+            vue: { ui: { options: [
+                { id: "none", default: true, dependencies: {} },
+                { id: "quasar", default: false, setup: "quasar", dependencies: { quasar: "^2.20.0" }, devDependencies: { "@quasar/vite-plugin": "^2.0.0" } }
+            ] } }
+        }
+    };
+    assert.equal(validateManifest(value), value);
+});
