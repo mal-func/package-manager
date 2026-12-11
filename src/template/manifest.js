@@ -138,7 +138,8 @@ export function validateManifest(manifest) {
     if (hasFrontends) {
         const frontendIds = validateTechnologyOptions(manifest.frontends, "frontends", "front-end");
         const backendIds = validateTechnologyOptions(manifest.backends, "backends", "back-end");
-        if (manifest.tooling !== undefined) validateTooling(manifest.tooling, frontendIds, backendIds);\n        if (manifest.libraries !== undefined) validateLibraries(manifest.libraries, frontendIds, backendIds);
+        if (manifest.tooling !== undefined) validateTooling(manifest.tooling, frontendIds, backendIds);
+        if (manifest.libraries !== undefined) validateLibraries(manifest.libraries, frontendIds, backendIds);
 
         if (manifest.compatibility !== undefined) {
             const compatibility = manifest.compatibility;
