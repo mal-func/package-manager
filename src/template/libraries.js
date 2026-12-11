@@ -224,8 +224,10 @@ export function applyLibrarySelection(destination, technologySelection, selectio
         const { file, value } = readPackage(frontendDirectory);
         value.dependencies ??= {};
         Object.assign(value.dependencies, frontendOption.dependencies ?? {});
+        if (frontendOption.devDependencies) { value.devDependencies ??= {}; Object.assign(value.devDependencies, frontendOption.devDependencies); }
         writePackage(file, value);
-        if (["primevue", "element-plus", "vuetify", "quasar"].includes(frontendOption.setup)) applyVuePlugin(frontendDirectory, frontendOption.setup);\n        if (["chakra", "mantine", "mui"].includes(frontendOption.setup)) applyReactProvider(frontendDirectory, frontendOption.setup);
+        if (["primevue", "element-plus", "vuetify", "quasar"].includes(frontendOption.setup)) applyVuePlugin(frontendDirectory, frontendOption.setup);
+        if (["chakra", "mantine", "mui"].includes(frontendOption.setup)) applyReactProvider(frontendDirectory, frontendOption.setup);
         changedProjects.add(frontendDirectory);
     }
 
