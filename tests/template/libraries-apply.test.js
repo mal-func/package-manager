@@ -1,0 +1,62 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { applyLibrarySelection } from "../../src/template/libraries.js";
+
+test("installs selected frontend and backend libraries and regenerates affected lockfiles", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "cdis-libraries-"));
+    const calls = [];
+    try {
+        const react = path.join(root, "front-end/react");
+        const express = path.join(root, "back-end/express");
+        fs.mkdirSync(react, { recursive: true });
+        fs.mkdirSync(express, { recursive: true });
+        fs.mkdirSync(path.join(express, "src"), { recursive: true });
+        fs.writeFileSync(path.join(react, "package.json"), JSON.stringify({ dependencies: { react: "^19.0.0" } }));
+        fs.writeFileSync(path.join(express, "package.json"), JSON.stringify({ dependencies: { express: "^5.0.0", zod: "^4.0.0" } }));
+        const stack = {
+            frontend: { id: "react", path: "front-end/react" },
+            backend: { id: "express", path: "back-end/express" }
+        };
+        applyLibrarySelection(root, stack, {
+            frontendUi: "mui",
+            backendValidation: "joi",
+            frontendUiOption: { id: "mui", dependencies: { "@mui/material": "^7.3.1" } },
+            backendValidationOption: { id: "joi", dependencies: { joi: "^18.0.1" } }
+        }, { regenerate: directory => calls.push(directory) });
+        const reactPackage = JSON.parse(fs.readFileSync(path.join(react, "package.json"), "utf8"));
+        const expressPackage = JSON.parse(fs.readFileSync(path.join(express, "package.json"), "utf8"));
+        assert.equal(reactPackage.dependencies["@mui/material"], "^7.3.1");
+        assert.equal(expressPackage.dependencies.joi, "^18.0.1");
+        assert.equal(fs.existsSync(path.join(express, "src/lib/validation/joi.ts")), true);
+        assert.equal(calls.length, 2);
+    } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+    }
+});
+
+test("configures PrimeVue in the Vue application entry point", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "cdis-primevue-"));
+    try {
+        const vue = path.join(root, "front-end/vue");
+        fs.mkdirSync(path.join(vue, "src"), { recursive: true });
+        fs.writeFileSync(path.join(vue, "package.json"), JSON.stringify({ dependencies: { vue: "^3.5.0" } }));
+        fs.writeFileSync(path.join(vue, "src/main.ts"), 'import { createApp } from "vue";\nimport App from "./App.vue";\ncreateApp(App).use(createPinia()).mount("#app");\n');
+        applyLibrarySelection(root, {
+            frontend: { id: "vue", path: "front-end/vue" },
+            backend: { id: "fastapi", path: "back-end/fastapi" }
+        }, {
+            frontendUi: "primevue",
+            backendValidation: "pydantic",
+            frontendUiOption: { id: "primevue", dependencies: { primevue: "^4.3.5" }, setup: "primevue" },
+            backendValidationOption: { id: "pydantic", dependencies: {} }
+        }, { regenerate: () => {} });
+        const source = fs.readFileSync(path.join(vue, "src/main.ts"), "utf8");
+        assert.match(source, /import PrimeVue from "primevue\/config"/);
+        assert.match(source, /use\(PrimeVue, \{ theme: \{ preset: Aura \} \}\)/);
+    } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+    }
+});
