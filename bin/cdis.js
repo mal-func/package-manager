@@ -241,7 +241,8 @@ async function createProject() {
             if (tooling.ruffFormat) console.log("Optional formatter: Ruff");
             console.log(`Frontend UI library: ${libraries.frontendUi || "not applicable"}`);
             console.log(`Backend validation library: ${libraries.backendValidation || "not applicable"}`);
-            console.log(`Frontend UI library: ${libraries.frontendUi || "not applicable"}`);\n            console.log(`Backend validation library: ${libraries.backendValidation || "not applicable"}`);
+            console.log(`Frontend UI library: ${libraries.frontendUi || "not applicable"}`);
+            console.log(`Backend validation library: ${libraries.backendValidation || "not applicable"}`);
 
             if (!selection.compatibilityChecked) {
                 console.warn("Warning: this manifest has no compatibility map; this combination has not been compatibility-validated.");
