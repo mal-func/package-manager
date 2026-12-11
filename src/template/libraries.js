@@ -82,7 +82,7 @@ export function applyLibrarySelection(destination, technologySelection, selectio
     }
 
     const backendOption = selection.backendValidationOption;
-    if (backendOption && backendOption.id !== "zod" && backendOption.dependencies) {
+    if (backendOption && backendOption.id !== "zod" && Object.keys(backendOption.dependencies ?? {}).length > 0) {
         const { file, value } = readPackage(backendDirectory);
         value.dependencies ??= {};
         Object.assign(value.dependencies, backendOption.dependencies);
