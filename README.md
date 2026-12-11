@@ -54,7 +54,7 @@ After installing the core package globally with **npm install --global cdis-temp
 | --frontend FRONTEND_ID | Select a manifest frontend ID |
 | --backend BACKEND_ID | Select a manifest backend ID |
 | --frontend-linter LINTER_ID | Select a frontend linter when alternatives exist |
-| --backend-linter LINTER_ID | Select a backend linter when alternatives exist |
+| --backend-linter LINTER_ID | Select a backend linter when alternatives exist |\n| --frontend-ui UI_ID | Select a React/Vue UI library declared by the template |\n| --backend-validation VALIDATOR_ID | Select the Express validation option declared by the template |
 | --prettier | Add optional Prettier formatting |
 | --ruff-format | Enable optional Ruff formatting for FastAPI |
 | --no-interactive | Use manifest defaults and skip optional prompts |
@@ -156,6 +156,24 @@ The current template manifest declares:
 - Biome's Vue single-file-component support is experimental and is enabled in the generated Biome configuration.
 
 Interactive mode asks about available linter alternatives and optional formatters. Use the linter flags, **--prettier**, **--ruff-format** and **--no-interactive** for non-interactive generation. When Biome or Prettier changes JavaScript dependencies, the CLI regenerates each affected package-lock.json with a temporary npm 11.6.0 invocation. This keeps the lockfile consistent with package.json and avoids asking users to regenerate it themselves. The generated lockfile can then be installed with the user's normal npm version (npm 10+).
+
+## Optional library integrations
+
+The template manifest declares library choices for the selected stack. Interactive creation prompts for these when more than one option is available. Non-interactive creation uses the manifest defaults; use flags to override them:
+
+~~~bash
+cdis create portal --frontend react --backend express --frontend-ui mui --backend-validation joi
+cdis create portal --frontend vue --backend fastapi --frontend-ui primevue
+~~~
+
+Current options:
+
+- React UI: existing Tailwind/Radix setup (default), Material UI, or Ant Design.
+- Vue UI: existing styles (default), PrimeVue, or Element Plus. The CLI registers the required Vue plugin and theme.
+- Express validation: existing Zod schemas (default), or an additional Joi middleware helper. Joi is additive in this release; existing Zod schemas are not rewritten.
+- FastAPI validation: Pydantic, the native FastAPI validation system.
+
+Library package versions and supported options are data in the template's `cdis-template.json`; the CLI does not hardcode the list. Selected npm dependencies are added to the relevant package.json and the affected package-lock.json is regenerated. Existing defaults leave the generated project unchanged.
 
 ## Tests and CI
 
