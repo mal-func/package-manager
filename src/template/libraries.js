@@ -35,7 +35,7 @@ function readPackage(directory) {
 }
 
 function writePackage(file, value) {
-    fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\\n`);
+    fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
 }
 
 function regenerateLockfile(directory) {
@@ -57,10 +57,10 @@ function applyVuePlugin(directory, plugin) {
     if (!fs.existsSync(mainFile)) throw new Error(`Cannot configure Vue UI library: '${mainFile}' is missing.`);
     let source = fs.readFileSync(mainFile, "utf8");
     if (plugin === "primevue") {
-        if (!source.includes('from "primevue/config"')) source = 'import PrimeVue from "primevue/config";\\nimport Aura from "@primevue/themes/aura";\\n' + source;
+        if (!source.includes('from "primevue/config"')) source = 'import PrimeVue from "primevue/config";\nimport Aura from "@primevue/themes/aura";\n' + source;
         source = source.replace("createApp(App).use(createPinia())", "createApp(App).use(PrimeVue, { theme: { preset: Aura } }).use(createPinia())");
     } else if (plugin === "element-plus") {
-        if (!source.includes('from "element-plus"')) source = 'import ElementPlus from "element-plus";\\nimport "element-plus/dist/index.css";\\n' + source;
+        if (!source.includes('from "element-plus"')) source = 'import ElementPlus from "element-plus";\nimport "element-plus/dist/index.css";\n' + source;
         source = source.replace("createApp(App).use(createPinia())", "createApp(App).use(ElementPlus).use(createPinia())");
     }
     fs.writeFileSync(mainFile, source);
@@ -107,7 +107,7 @@ export function applyLibrarySelection(destination, technologySelection, selectio
                 '  };',
                 '}',
                 ''
-            ].join("\\n"));
+            ].join("\n"));
         }
     }
 
