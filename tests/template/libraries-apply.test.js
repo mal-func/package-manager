@@ -30,7 +30,11 @@ test("installs selected frontend and backend libraries and regenerates affected 
         const expressPackage = JSON.parse(fs.readFileSync(path.join(express, "package.json"), "utf8"));
         assert.equal(reactPackage.dependencies["@mui/material"], "^7.3.1");
         assert.equal(expressPackage.dependencies.joi, "^18.0.1");
-        assert.equal(fs.existsSync(path.join(express, "src/lib/validation/joi.ts")), true);
+        assert.equal(expressPackage.dependencies.zod, undefined);
+        assert.equal(expressPackage.devDependencies.zod, "^4.4.3");
+        assert.equal(fs.existsSync(path.join(express, "src/lib/validation/joiAdapter.ts")), true);
+        assert.match(fs.readFileSync(path.join(express, "src/data-transfer-object/auth.dto.ts"), "utf8"), /fromJoi/);
+        assert.match(fs.readFileSync(path.join(express, "src/middlewares/validate.ts"), "utf8"), /RequestSchema/);
         assert.equal(calls.length, 2);
     } finally {
         fs.rmSync(root, { recursive: true, force: true });
