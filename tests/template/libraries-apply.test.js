@@ -123,7 +123,7 @@ test("configures Vuetify and Quasar in the Vue app and Vite", () => {
             fs.writeFileSync(path.join(vue, "vite.config.ts"), [
                 'import { defineConfig } from "vitest/config";',
                 'import vue from "@vitejs/plugin-vue";',
-                'export default defineConfig({ plugins: [vue()] });'
+                'export default defineConfig({ plugins: [vue()], });'
             ].join("\n"));
             applyLibrarySelection(root, {
                 frontend: { id: "vue", path: "front-end/vue" },
