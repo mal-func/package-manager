@@ -64,3 +64,69 @@ test("configures PrimeVue in the Vue application entry point", () => {
         fs.rmSync(root, { recursive: true, force: true });
     }
 });
+
+
+test("configures Chakra UI and Mantine React providers", () => {
+    for (const [library, expected] of [
+        ["chakra", /ChakraProvider value=\{defaultSystem\}/],
+        ["mantine", /MantineProvider/]
+    ]) {
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), `cdis-${library}-`));
+        try {
+            const react = path.join(root, "front-end/react");
+            fs.mkdirSync(path.join(react, "src"), { recursive: true });
+            fs.writeFileSync(path.join(react, "package.json"), JSON.stringify({ dependencies: { react: "^19.0.0" } }));
+            fs.writeFileSync(path.join(react, "src/main.tsx"), 'import React from "react";\nimport { createRoot } from "react-dom/client";\nimport App from "./app/App";\ncreateRoot(document.getElementById("root")!).render(<React.StrictMode><App /></React.StrictMode>);\n');
+            applyLibrarySelection(root, {
+                frontend: { id: "react", path: "front-end/react" },
+                backend: { id: "fastapi", path: "back-end/fastapi" }
+            }, {
+                frontendUi: library,
+                backendValidation: "pydantic",
+                frontendUiOption: { id: library, dependencies: {}, setup: library },
+                backendValidationOption: { id: "pydantic", dependencies: {} }
+            }, { regenerate: () => {} });
+            const source = fs.readFileSync(path.join(react, "src/main.tsx"), "utf8");
+            assert.match(source, expected);
+            assert.match(source, new RegExp(`from "@${library === "chakra" ? "chakra-ui/react" : "mantine/core"}"`));
+        } finally {
+            fs.rmSync(root, { recursive: true, force: true });
+        }
+    }
+});
+
+test("configures Vuetify and Quasar in the Vue app and Vite", () => {
+    for (const library of ["vuetify", "quasar"]) {
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), `cdis-${library}-`));
+        try {
+            const vue = path.join(root, "front-end/vue");
+            fs.mkdirSync(path.join(vue, "src"), { recursive: true });
+            fs.writeFileSync(path.join(vue, "package.json"), JSON.stringify({ dependencies: { vue: "^3.5.0" } }));
+            fs.writeFileSync(path.join(vue, "src/main.ts"), 'import { createApp } from "vue";\nimport { createPinia } from "pinia";\nimport App from "./App.vue";\nconst queryClient = {};\ncreateApp(App).use(createPinia()).use(router).mount("#app");\n');
+            fs.writeFileSync(path.join(vue, "vite.config.ts"), 'import { defineConfig } from "vitest/config";\nimport vue from "@vitejs/plugin-vue";\nexport default defineConfig({ plugins: [vue()] });\n');
+            applyLibrarySelection(root, {
+                frontend: { id: "vue", path: "front-end/vue" },
+                backend: { id: "fastapi", path: "back-end/fastapi" }
+            }, {
+                frontendUi: library,
+                backendValidation: "pydantic",
+                frontendUiOption: { id: library, dependencies: { [library === "vuetify" ? "vuetify" : "quasar"]: "^3.0.0" }, devDependencies: library === "quasar" ? { "@quasar/vite-plugin": "^2.0.0", "sass-embedded": "^1.93.2" } : undefined, setup: library },
+                backendValidationOption: { id: "pydantic", dependencies: {} }
+            }, { regenerate: () => {} });
+            const main = fs.readFileSync(path.join(vue, "src/main.ts"), "utf8");
+            const vite = fs.readFileSync(path.join(vue, "vite.config.ts"), "utf8");
+            if (library === "vuetify") {
+                assert.match(main, /createVuetify\(\{ components, directives \}\)/);
+                assert.match(main, /use\(cdisVuetify\)/);
+            } else {
+                assert.match(main, /use\(Quasar, \{ plugins: \{\} \}\)/);
+                assert.match(vite, /quasar\(\)/);
+                const pkg = JSON.parse(fs.readFileSync(path.join(vue, "package.json"), "utf8"));
+                assert.equal(pkg.devDependencies["@quasar/vite-plugin"], "^2.0.0");
+                assert.equal(pkg.devDependencies["sass-embedded"], "^1.93.2");
+            }
+        } finally {
+            fs.rmSync(root, { recursive: true, force: true });
+        }
+    }
+});
