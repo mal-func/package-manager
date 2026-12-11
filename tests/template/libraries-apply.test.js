@@ -80,11 +80,12 @@ test("configures Chakra UI and Mantine React providers", () => {
             const react = path.join(root, "front-end/react");
             fs.mkdirSync(path.join(react, "src"), { recursive: true });
             fs.writeFileSync(path.join(react, "package.json"), JSON.stringify({ dependencies: { react: "^19.0.0" } }));
-            fs.writeFileSync(path.join(react, "src/main.tsx"), 'import React from "react";
-import { createRoot } from "react-dom/client";
-import App from "./app/App";
-createRoot(document.getElementById("root")!).render(<React.StrictMode><App /></React.StrictMode>);
-');
+            fs.writeFileSync(path.join(react, "src/main.tsx"), [
+                'import React from "react";',
+                'import { createRoot } from "react-dom/client";',
+                'import App from "./app/App";',
+                'createRoot(document.getElementById("root")!).render(<React.StrictMode><App /></React.StrictMode>);'
+            ].join("\\n"));
             applyLibrarySelection(root, {
                 frontend: { id: "react", path: "front-end/react" },
                 backend: { id: "fastapi", path: "back-end/fastapi" }
@@ -111,16 +112,18 @@ test("configures Vuetify and Quasar in the Vue app and Vite", () => {
             const vue = path.join(root, "front-end/vue");
             fs.mkdirSync(path.join(vue, "src"), { recursive: true });
             fs.writeFileSync(path.join(vue, "package.json"), JSON.stringify({ dependencies: { vue: "^3.5.0" } }));
-            fs.writeFileSync(path.join(vue, "src/main.ts"), 'import { createApp } from "vue";
-import { createPinia } from "pinia";
-import App from "./App.vue";
-const queryClient = {};
-createApp(App).use(createPinia()).use(router).mount("#app");
-');
-            fs.writeFileSync(path.join(vue, "vite.config.ts"), 'import { defineConfig } from "vitest/config";
-import vue from "@vitejs/plugin-vue";
-export default defineConfig({ plugins: [vue()] });
-');
+            fs.writeFileSync(path.join(vue, "src/main.ts"), [
+                'import { createApp } from "vue";',
+                'import { createPinia } from "pinia";',
+                'import App from "./App.vue";',
+                'const queryClient = {};',
+                'createApp(App).use(createPinia()).use(router).mount("#app");'
+            ].join("\\n"));
+            fs.writeFileSync(path.join(vue, "vite.config.ts"), [
+                'import { defineConfig } from "vitest/config";',
+                'import vue from "@vitejs/plugin-vue";',
+                'export default defineConfig({ plugins: [vue()] });'
+            ].join("\\n"));
             applyLibrarySelection(root, {
                 frontend: { id: "vue", path: "front-end/vue" },
                 backend: { id: "fastapi", path: "back-end/fastapi" }
