@@ -52,16 +52,63 @@ function regenerateLockfile(directory) {
     if (!fs.existsSync(path.join(directory, "package-lock.json"))) throw new Error(`npm did not create a lockfile in '${directory}'.`);
 }
 
+function prependImports(source, imports) {
+    for (const statement of imports) {
+        if (!source.includes(statement)) source = statement + "\\n" + source;
+    }
+    return source;
+}
+
+function applyReactProvider(directory, provider) {
+    const mainFile = path.join(directory, "src", "main.tsx");
+    if (!fs.existsSync(mainFile)) throw new Error(`Cannot configure React UI library: '${mainFile}' is missing.`);
+    let source = fs.readFileSync(mainFile, "utf8");
+    const configs = {
+        chakra: {
+            imports: ['import { ChakraProvider, defaultSystem } from "@chakra-ui/react";'],
+            wrapper: '<ChakraProvider value={defaultSystem}><App /></ChakraProvider>'
+        },
+        mantine: {
+            imports: ['import { MantineProvider } from "@mantine/core";', 'import "@mantine/core/styles.css";'],
+            wrapper: '<MantineProvider><App /></MantineProvider>'
+        },
+        mui: {
+            imports: ['import { ThemeProvider, createTheme } from "@mui/material/styles";', 'import CssBaseline from "@mui/material/CssBaseline";'],
+            wrapper: '<ThemeProvider theme={cdisTheme}><CssBaseline /><App /></ThemeProvider>',
+            setup: 'const cdisTheme = createTheme();'
+        }
+    };
+    const config = configs[provider];
+    if (!config) return;
+    source = prependImports(source, config.imports);
+    if (config.setup && !source.includes("const cdisTheme = createTheme()")) source = source.replace(/(createRoot\\([^;]+;)/, `const cdisTheme = createTheme();\\n$1`);
+    if (!source.includes(config.wrapper)) source = source.replace("<App />", config.wrapper);
+    fs.writeFileSync(mainFile, source);
+}
+
 function applyVuePlugin(directory, plugin) {
     const mainFile = path.join(directory, "src", "main.ts");
     if (!fs.existsSync(mainFile)) throw new Error(`Cannot configure Vue UI library: '${mainFile}' is missing.`);
     let source = fs.readFileSync(mainFile, "utf8");
     if (plugin === "primevue") {
-        if (!source.includes('from "primevue/config"')) source = 'import PrimeVue from "primevue/config";\nimport Aura from "@primevue/themes/aura";\n' + source;
+        source = prependImports(source, ['import PrimeVue from "primevue/config";', 'import Aura from "@primevue/themes/aura";']);
         source = source.replace("createApp(App).use(createPinia())", "createApp(App).use(PrimeVue, { theme: { preset: Aura } }).use(createPinia())");
     } else if (plugin === "element-plus") {
-        if (!source.includes('from "element-plus"')) source = 'import ElementPlus from "element-plus";\nimport "element-plus/dist/index.css";\n' + source;
+        source = prependImports(source, ['import ElementPlus from "element-plus";', 'import "element-plus/dist/index.css";']);
         source = source.replace("createApp(App).use(createPinia())", "createApp(App).use(ElementPlus).use(createPinia())");
+    } else if (plugin === "vuetify") {
+        source = prependImports(source, ['import "vuetify/styles";', 'import { createVuetify } from "vuetify";', 'import * as components from "vuetify/components";', 'import * as directives from "vuetify/directives";']);
+        if (!source.includes("const cdisVuetify = createVuetify")) source = source.replace("const queryClient =", "const cdisVuetify = createVuetify({ components, directives });\\n\\nconst queryClient =");
+        source = source.replace("createApp(App).use(createPinia())", "createApp(App).use(cdisVuetify).use(createPinia())");
+    } else if (plugin === "quasar") {
+        source = prependImports(source, ['import { Quasar } from "quasar";', 'import "quasar/src/css/index.sass";']);
+        source = source.replace("createApp(App).use(createPinia())", "createApp(App).use(Quasar, { plugins: {} }).use(createPinia())");
+        const viteFile = path.join(directory, "vite.config.ts");
+        if (!fs.existsSync(viteFile)) throw new Error(`Cannot configure Quasar: '${viteFile}' is missing.`);
+        let vite = fs.readFileSync(viteFile, "utf8");
+        vite = prependImports(vite, ['import { quasar, transformAssetUrls } from "@quasar/vite-plugin";']);
+        vite = vite.replace("plugins: [vue()],", "plugins: [vue({ template: { transformAssetUrls } }), quasar()],");
+        fs.writeFileSync(viteFile, vite);
     }
     fs.writeFileSync(mainFile, source);
 }
@@ -178,7 +225,7 @@ export function applyLibrarySelection(destination, technologySelection, selectio
         value.dependencies ??= {};
         Object.assign(value.dependencies, frontendOption.dependencies ?? {});
         writePackage(file, value);
-        if (frontendOption.setup === "primevue" || frontendOption.setup === "element-plus") applyVuePlugin(frontendDirectory, frontendOption.setup);
+        if (["primevue", "element-plus", "vuetify", "quasar"].includes(frontendOption.setup)) applyVuePlugin(frontendDirectory, frontendOption.setup);\n        if (["chakra", "mantine", "mui"].includes(frontendOption.setup)) applyReactProvider(frontendDirectory, frontendOption.setup);
         changedProjects.add(frontendDirectory);
     }
 
