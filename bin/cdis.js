@@ -261,7 +261,7 @@ async function createProject() {
             );
             applyToolingSelection(destination, selection, tooling);
             applyLibrarySelection(destination, selection, libraries);
-            writeProjectReadme(destination, manifest, selection, projectName);
+            writeProjectReadme(destination, manifest, selection, projectName, libraries);
             console.log(`Skipped ${result.skippedFiles} files outside the selected components.`);
             if (tooling.frontendLinter === "biome" || tooling.backendLinter === "biome" || tooling.prettier) {
                 console.log("Updated JavaScript tooling dependencies and regenerated the affected package-lock.json files.");
