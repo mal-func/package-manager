@@ -54,7 +54,9 @@ After installing the core package globally with **npm install --global cdis-temp
 | --frontend FRONTEND_ID | Select a manifest frontend ID |
 | --backend BACKEND_ID | Select a manifest backend ID |
 | --frontend-linter LINTER_ID | Select a frontend linter when alternatives exist |
-| --backend-linter LINTER_ID | Select a backend linter when alternatives exist |\n| --frontend-ui UI_ID | Select a React/Vue UI library declared by the template |\n| --backend-validation VALIDATOR_ID | Select the Express validation option declared by the template |
+| --backend-linter LINTER_ID | Select a backend linter when alternatives exist |
+| --frontend-ui UI_ID | Select a React/Vue UI library declared by the template |
+| --backend-validation VALIDATOR_ID | Select the Express validation option declared by the template |
 | --prettier | Add optional Prettier formatting |
 | --ruff-format | Enable optional Ruff formatting for FastAPI |
 | --no-interactive | Use manifest defaults and skip optional prompts |
