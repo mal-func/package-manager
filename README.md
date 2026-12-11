@@ -172,7 +172,7 @@ Current options:
 
 - React UI: existing Tailwind/Radix setup (default), Material UI, or Ant Design.
 - Vue UI: existing styles (default), PrimeVue, or Element Plus. The CLI registers the required Vue plugin and theme.
-- Express validation: existing Zod schemas (default), or an additional Joi middleware helper. Joi is additive in this release; existing Zod schemas are not rewritten.
+- Express validation: existing Zod implementation (default), or Joi as a replacement. The Joi option rewrites the generated request DTO schemas and validation middleware, moves Zod to development dependencies for the existing validation tests, and preserves the validation contract.
 - FastAPI validation: Pydantic, the native FastAPI validation system.
 
 Library package versions and supported options are data in the template's `cdis-template.json`; the CLI does not hardcode the list. Selected npm dependencies are added to the relevant package.json and the affected package-lock.json is regenerated. Existing defaults leave the generated project unchanged.
