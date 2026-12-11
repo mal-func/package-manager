@@ -135,6 +135,20 @@ function displayTechnologyOptions(manifest) {
         console.log("\nCompatibility: not declared by this template version.");
     }
 
+    if (manifest.libraries) {
+        console.log("\nOptional libraries:");
+        for (const [area, technologies] of Object.entries(manifest.libraries)) {
+            for (const [technology, capabilities] of Object.entries(technologies)) {
+                for (const [capability, config] of Object.entries(capabilities)) {
+                    const choices = config.options.map(option =>
+                        `${option.name || option.id}${option.default ? " (default)" : ""}`
+                    );
+                    console.log(`  ${technology} ${capability}: ${choices.join(", ")}`);
+                }
+            }
+        }
+    }
+
     if (manifest.tooling) {
         console.log("\nDeveloper tooling:");
         for (const [area, technologies] of Object.entries(manifest.tooling)) {
@@ -192,7 +206,8 @@ async function createProject() {
     const frontend = getOption("--frontend");
     const backend = getOption("--backend");
     const frontendLinter = getOption("--frontend-linter");
-    const backendLinter = getOption("--backend-linter");\n    const frontendUi = getOption("--frontend-ui");
+    const backendLinter = getOption("--backend-linter");
+    const frontendUi = getOption("--frontend-ui");
     const backendValidation = getOption("--backend-validation");
     const prettier = args.includes("--prettier");
     const ruffFormat = args.includes("--ruff-format");
@@ -224,6 +239,8 @@ async function createProject() {
             console.log(`Backend linter: ${tooling.backendLinter || "not applicable"}`);
             if (tooling.prettier) console.log("Optional formatter: Prettier");
             if (tooling.ruffFormat) console.log("Optional formatter: Ruff");
+            console.log(`Frontend UI library: ${libraries.frontendUi || "not applicable"}`);
+            console.log(`Backend validation library: ${libraries.backendValidation || "not applicable"}`);
             console.log(`Frontend UI library: ${libraries.frontendUi || "not applicable"}`);\n            console.log(`Backend validation library: ${libraries.backendValidation || "not applicable"}`);
 
             if (!selection.compatibilityChecked) {
