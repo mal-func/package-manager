@@ -66,6 +66,36 @@ function validateTooling(tooling, frontendIds, backendIds) {
         }
     }
 }
+function validateLibraries(libraries, frontendIds, backendIds) {
+    if (!libraries || typeof libraries !== "object" || Array.isArray(libraries)) throw new Error("Manifest 'libraries' must be an object.");
+    for (const [area, validIds] of [["frontends", frontendIds], ["backends", backendIds]]) {
+        if (libraries[area] === undefined) continue;
+        if (!libraries[area] || typeof libraries[area] !== "object" || Array.isArray(libraries[area])) throw new Error(`Manifest 'libraries.${area}' must be an object.`);
+        for (const [technologyId, capabilities] of Object.entries(libraries[area])) {
+            if (!validIds.has(technologyId)) throw new Error(`Libraries reference unknown technology '${technologyId}'.`);
+            if (!capabilities || typeof capabilities !== "object" || Array.isArray(capabilities)) throw new Error(`Libraries for '${technologyId}' must be an object.`);
+            for (const [capability, config] of Object.entries(capabilities)) {
+                if (!config || typeof config !== "object" || Array.isArray(config) || !Array.isArray(config.options) || config.options.length === 0) throw new Error(`Library capability '${technologyId}.${capability}' must declare a non-empty options array.`);
+                const ids = new Set(); let defaults = 0;
+                for (const option of config.options) {
+                    if (!option || typeof option !== "object" || Array.isArray(option) || typeof option.id !== "string" || !ID_PATTERN.test(option.id)) throw new Error(`Library option in '${technologyId}.${capability}' must have a valid id.`);
+                    if (ids.has(option.id)) throw new Error(`Duplicate library option '${option.id}'.`);
+                    ids.add(option.id);
+                    if (option.default === true) defaults += 1;
+                    if (option.default !== undefined && typeof option.default !== "boolean") throw new Error(`Library option '${option.id}' default must be a boolean.`);
+                    for (const field of ["dependencies", "devDependencies"]) {
+                        if (option[field] !== undefined && (!option[field] || typeof option[field] !== "object" || Array.isArray(option[field]) || Object.entries(option[field]).some(([name, version]) => !name.trim() || typeof version !== "string" || !version.trim()))) {
+                            throw new Error(`Library option '${option.id}' has invalid ${field}.`);
+                        }
+                    }
+                    if (option.setup !== undefined && !["primevue", "element-plus"].includes(option.setup)) throw new Error(`Library option '${option.id}' has unsupported setup '${option.setup}'.`);
+                }
+                if (defaults !== 1) throw new Error(`Libraries '${technologyId}.${capability}' must declare exactly one default option.`);
+            }
+        }
+    }
+}
+
 export function validateManifest(manifest) {
     if (!manifest || typeof manifest !== "object" || Array.isArray(manifest) ||
         !manifest.name || !manifest.schemaVersion) {
@@ -108,7 +138,7 @@ export function validateManifest(manifest) {
     if (hasFrontends) {
         const frontendIds = validateTechnologyOptions(manifest.frontends, "frontends", "front-end");
         const backendIds = validateTechnologyOptions(manifest.backends, "backends", "back-end");
-        if (manifest.tooling !== undefined) validateTooling(manifest.tooling, frontendIds, backendIds);
+        if (manifest.tooling !== undefined) validateTooling(manifest.tooling, frontendIds, backendIds);\n        if (manifest.libraries !== undefined) validateLibraries(manifest.libraries, frontendIds, backendIds);
 
         if (manifest.compatibility !== undefined) {
             const compatibility = manifest.compatibility;
