@@ -169,7 +169,7 @@ test("registers Element Plus without importing its global stylesheet", () => {
             'import { createPinia } from "pinia";',
             'import App from "./App.vue";',
             'createApp(App).use(createPinia()).mount("#app");'
-        ].join("\\n"));
+        ].join("\n"));
         applyLibrarySelection(root, {
             frontend: { id: "vue", path: "front-end/vue" },
             backend: { id: "fastapi", path: "back-end/fastapi" }
