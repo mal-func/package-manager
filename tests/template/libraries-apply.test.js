@@ -156,3 +156,34 @@ test("configures Vuetify and Quasar in the Vue app and Vite", () => {
         }
     }
 });
+
+
+test("registers Element Plus without importing its global stylesheet", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "cdis-element-plus-"));
+    try {
+        const vue = path.join(root, "front-end/vue");
+        fs.mkdirSync(path.join(vue, "src"), { recursive: true });
+        fs.writeFileSync(path.join(vue, "package.json"), JSON.stringify({ dependencies: { vue: "^3.5.0" } }));
+        fs.writeFileSync(path.join(vue, "src/main.ts"), [
+            'import { createApp } from "vue";',
+            'import { createPinia } from "pinia";',
+            'import App from "./App.vue";',
+            'createApp(App).use(createPinia()).mount("#app");'
+        ].join("\\n"));
+        applyLibrarySelection(root, {
+            frontend: { id: "vue", path: "front-end/vue" },
+            backend: { id: "fastapi", path: "back-end/fastapi" }
+        }, {
+            frontendUi: "element-plus",
+            backendValidation: "pydantic",
+            frontendUiOption: { id: "element-plus", dependencies: { "element-plus": "^2.9.3" }, setup: "element-plus" },
+            backendValidationOption: { id: "pydantic", dependencies: {} }
+        }, { regenerate: () => {} });
+        const source = fs.readFileSync(path.join(vue, "src/main.ts"), "utf8");
+        assert.match(source, /import ElementPlus from "element-plus"/);
+        assert.match(source, /use\\(ElementPlus\\)/);
+        assert.doesNotMatch(source, /element-plus\\/dist\\/index\\.css/);
+    } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+    }
+});
