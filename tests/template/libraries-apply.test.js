@@ -181,8 +181,8 @@ test("registers Element Plus without importing its global stylesheet", () => {
         }, { regenerate: () => {} });
         const source = fs.readFileSync(path.join(vue, "src/main.ts"), "utf8");
         assert.match(source, /import ElementPlus from "element-plus"/);
-        assert.match(source, /use\\(ElementPlus\\)/);
-        assert.doesNotMatch(source, /element-plus\\/dist\\/index\\.css/);
+        assert.match(source, /use\(ElementPlus\)/);
+        assert.doesNotMatch(source, /element-plus\/dist\/index\.css/);
     } finally {
         fs.rmSync(root, { recursive: true, force: true });
     }
