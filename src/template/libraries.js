@@ -69,12 +69,12 @@ function applyReactProvider(directory, provider) {
             wrapper: '<ChakraProvider value={defaultSystem}><App /></ChakraProvider>'
         },
         mantine: {
-            imports: ['import { MantineProvider } from "@mantine/core";', 'import "@mantine/core/styles.css";'],
+            imports: ['import { MantineProvider } from "@mantine/core";'],
             wrapper: '<MantineProvider><App /></MantineProvider>'
         },
         mui: {
-            imports: ['import { ThemeProvider, createTheme } from "@mui/material/styles";', 'import CssBaseline from "@mui/material/CssBaseline";'],
-            wrapper: '<ThemeProvider theme={cdisTheme}><CssBaseline /><App /></ThemeProvider>',
+            imports: ['import { ThemeProvider, createTheme } from "@mui/material/styles";'],
+            wrapper: '<ThemeProvider theme={cdisTheme}><App /></ThemeProvider>',
             setup: 'const cdisTheme = createTheme();'
         }
     };
@@ -94,14 +94,14 @@ function applyVuePlugin(directory, plugin) {
         source = prependImports(source, ['import PrimeVue from "primevue/config";', 'import Aura from "@primevue/themes/aura";']);
         source = source.replace("createApp(App).use(createPinia())", "createApp(App).use(PrimeVue, { theme: { preset: Aura } }).use(createPinia())");
     } else if (plugin === "element-plus") {
-        source = prependImports(source, ['import ElementPlus from "element-plus";', 'import "element-plus/dist/index.css";']);
+        source = prependImports(source, ['import ElementPlus from "element-plus";']);
         source = source.replace("createApp(App).use(createPinia())", "createApp(App).use(ElementPlus).use(createPinia())");
     } else if (plugin === "vuetify") {
-        source = prependImports(source, ['import "vuetify/styles";', 'import { createVuetify } from "vuetify";', 'import * as components from "vuetify/components";', 'import * as directives from "vuetify/directives";']);
+        source = prependImports(source, ['import { createVuetify } from "vuetify";', 'import * as components from "vuetify/components";', 'import * as directives from "vuetify/directives";']);
         if (!source.includes("const cdisVuetify = createVuetify")) source = source.replace("const queryClient =", "const cdisVuetify = createVuetify({ components, directives });\n\nconst queryClient =");
         source = source.replace("createApp(App).use(createPinia())", "createApp(App).use(cdisVuetify).use(createPinia())");
     } else if (plugin === "quasar") {
-        source = prependImports(source, ['import { Quasar } from "quasar";', 'import "quasar/src/css/index.sass";']);
+        source = prependImports(source, ['import { Quasar } from "quasar";']);
         source = source.replace("createApp(App).use(createPinia())", "createApp(App).use(Quasar, { plugins: {} }).use(createPinia())");
         const viteFile = path.join(directory, "vite.config.ts");
         if (!fs.existsSync(viteFile)) throw new Error(`Cannot configure Quasar: '${viteFile}' is missing.`);
