@@ -175,10 +175,16 @@ cdis create portal --frontend vue --backend express --frontend-ui naive-ui
 
 Current options:
 
-- React UI: existing Tailwind/Radix setup (default), Material UI, Chakra UI, Ant Design, or Mantine. MUI, Chakra UI and Mantine receive their root providers; Ant Design works through component imports and runtime styling.
-- Vue UI: existing styles (default), PrimeVue, Element Plus, Vuetify, Quasar, or Naive UI. PrimeVue, Element Plus and Vuetify are registered in the Vue app; Quasar also receives its Vite plugin; Naive UI is available through component imports.
+- React UI: existing Tailwind/Radix setup (default), Material UI, Chakra UI, Ant Design, or Mantine. MUI, Chakra UI and Mantine receive their root providers; Ant Design works through component imports and runtime styling. The CLI does not add MUI CssBaseline or Mantine's global stylesheet.
+- Vue UI: existing styles (default), PrimeVue, Element Plus, Vuetify, Quasar, or Naive UI. PrimeVue, Element Plus and Vuetify are registered in the Vue app; Quasar also receives its Vite plugin; Naive UI is available through component imports. The CLI does not import global UI-library stylesheets or CSS resets by default.
 - Express validation: existing Zod implementation (default), or Joi as a replacement. The Joi option rewrites the generated request DTO schemas and validation middleware, moves Zod to development dependencies for the existing validation tests, and preserves the validation contract.
 - FastAPI validation: Pydantic, the native FastAPI validation system.
+
+### Visual consistency
+
+Selecting a UI library makes that library available to the generated project; it does not automatically replace the template's existing screens or change their visual design. The generated React and Vue applications continue to use the template's own components and design tokens. The CLI avoids adding global CSS resets and library-wide stylesheets during generation so the existing appearance is preserved.
+
+If developers choose to use components from the selected library, they should adapt them to the template's colours, typography, spacing, borders and responsive behaviour. Importing a library's global stylesheet or reset is an explicit styling decision and may change the appearance. Library selection alone must not change routes, API integrations, state handling or core application behaviour.
 
 shadcn/ui and shadcn-vue are intentionally not listed as ordinary package options. They require a source-generation workflow (component selection, generated files, aliases and styling configuration), which is designed as a separate integration rather than treating package installation as complete setup.
 
