@@ -100,10 +100,10 @@ test("configures Chakra UI and Mantine React providers", () => {
             assert.match(source, expected);
             assert.match(source, new RegExp(`from "@${library === "chakra" ? "chakra-ui/react" : library === "mantine" ? "mantine/core" : "mui/material/styles"}"`));
             if (library === "mui") {
-                assert.match(source, /const cdisTheme = createTheme\\(\\)/);
+                assert.match(source, /const cdisTheme = createTheme\(\)/);
                 assert.doesNotMatch(source, /CssBaseline/);
             }
-            if (library === "mantine") assert.doesNotMatch(source, /@mantine\\/core\\/styles\\.css/);
+            if (library === "mantine") assert.doesNotMatch(source, /@mantine\/core\/styles\.css/);
         } finally {
             fs.rmSync(root, { recursive: true, force: true });
         }
@@ -140,7 +140,7 @@ test("configures Vuetify and Quasar in the Vue app and Vite", () => {
             }, { regenerate: () => {} });
             const main = fs.readFileSync(path.join(vue, "src/main.ts"), "utf8");
             const vite = fs.readFileSync(path.join(vue, "vite.config.ts"), "utf8");
-            assert.doesNotMatch(main, /vuetify\\/styles|quasar\\/src\\/css\\/index\\.sass/);
+            assert.doesNotMatch(main, /vuetify\/styles|quasar\/src\/css\/index\.sass/);
             if (library === "vuetify") {
                 assert.match(main, /createVuetify\(\{ components, directives \}\)/);
                 assert.match(main, /use\(cdisVuetify\)/);
