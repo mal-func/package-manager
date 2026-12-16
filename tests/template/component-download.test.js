@@ -95,3 +95,25 @@ test("reports an empty selection instead of creating an empty project", async ()
         /No files matched/
     );
 });
+
+test("prunes auth-profile paths while keeping the remaining selected stack", () => {
+    const authManifest = {
+        components: ["front-end", "back-end"],
+        files: { exclude: [] }
+    };
+    const authTree = [
+        { path: "front-end/react/src/App.tsx", type: "blob" },
+        { path: "front-end/react/src/auth/AuthProvider.tsx", type: "blob" },
+        { path: "back-end/express/src/server.ts", type: "blob" },
+        { path: "back-end/express/src/routes/auth.routes.ts", type: "blob" }
+    ];
+    const chosen = {
+        frontend: { id: "react", path: "front-end/react" },
+        backend: { id: "express", path: "back-end/express" },
+        authentication: { id: "none", generation: { excludePaths: ["front-end/react/src/auth", "back-end/express/src/routes/auth.routes.ts"] } }
+    };
+    assert.deepEqual(selectTemplateFiles(authTree, authManifest, chosen).map(file => file.path), [
+        "front-end/react/src/App.tsx",
+        "back-end/express/src/server.ts"
+    ]);
+});
