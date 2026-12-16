@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { resolveAuthenticationSelection, validateAuthenticationCompatibility } from "../../src/template/selection.js";
 const manifest={name:"test",schemaVersion:"1",authentication:{selection:{required:true,default:"password-session"},options:[
-{id:"password-session",status:"available",default:true,compatibility:{react:["express"]}},
+{id:"password-session",status:"available",default:true,frontendAdapters:{react:"front-end/react/src/auth"},backendAdapters:{express:"back-end/express/src"},compatibility:{react:["express"]}},
 {id:"oidc",status:"planned"}]}};
 const technologySelection={frontend:{id:"react"},backend:{id:"express"}};
 test("resolves manifest default authentication",()=>assert.equal(resolveAuthenticationSelection(manifest).id,"password-session"));
