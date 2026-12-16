@@ -88,7 +88,7 @@ test("cdis create generates projects for all four supported frontend/backend com
             assert.match(generatedReadme, new RegExp(`Frontend: \\*\\*${frontend}\\*\\*`));
             assert.match(generatedReadme, new RegExp(`Backend: \\*\\*${backend}\\*\\*`));
 
-            assert.match(generatedReadme, /Authentication: **password-session**/);
+            assert.ok(generatedReadme.includes("- Authentication: **password-session**"));
 
             const frontendAuthDirectory = path.join(projectDirectory, `front-end/${frontend}/src/auth`);
             assert.equal(fs.existsSync(frontendAuthDirectory), true,
