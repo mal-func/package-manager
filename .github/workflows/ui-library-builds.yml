@@ -99,7 +99,12 @@ jobs:
         run: npm ci
       - name: Generate Prisma client
         working-directory: validation-smoke/back-end/express
+        env:
+          DATABASE_URL: mysql://test:test@localhost:3308/test_unused
         run: npx prisma generate
+      - name: Lint generated backend
+        working-directory: validation-smoke/back-end/express
+        run: npm run lint
       - name: Type-check generated backend
         working-directory: validation-smoke/back-end/express
         run: npm run build
