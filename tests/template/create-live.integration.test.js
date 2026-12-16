@@ -34,7 +34,9 @@ test("cdis create generates projects for all four supported frontend/backend com
                     "--frontend",
                     frontend,
                     "--backend",
-                    backend
+                    backend,
+                    "--auth",
+                    "password-session"
                 ],
                 {
                     cwd: workingDirectory,
@@ -85,6 +87,17 @@ test("cdis create generates projects for all four supported frontend/backend com
             const generatedReadme = fs.readFileSync(path.join(projectDirectory, "README.md"), "utf8");
             assert.match(generatedReadme, new RegExp(`Frontend: \\*\\*${frontend}\\*\\*`));
             assert.match(generatedReadme, new RegExp(`Backend: \\*\\*${backend}\\*\\*`));
+
+            assert.match(generatedReadme, /Authentication: **password-session**/);
+
+            const frontendAuthDirectory = path.join(projectDirectory, `front-end/${frontend}/src/auth`);
+            assert.equal(fs.existsSync(frontendAuthDirectory), true,
+                `password-session frontend adapter should be generated for ${frontend}`);
+            const backendAuthPath = backend === "express"
+                ? path.join(projectDirectory, "back-end/express/src/routes/auth.routes.ts")
+                : path.join(projectDirectory, "back-end/fastapi/app/routers/auth.py");
+            assert.equal(fs.existsSync(backendAuthPath), true,
+                `password-session backend adapter should be generated for ${backend}`);
 
             const deployScript = path.join(projectDirectory, "deployment/scripts/deploy.sh");
             assert.equal(fs.existsSync(deployScript), true);
