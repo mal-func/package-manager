@@ -60,3 +60,40 @@ test("re-prompts after an invalid answer", async () => {
     assert.deepEqual(result, { frontend: "react", backend: "express" });
     assert.equal(prompts.length, 3);
 });
+
+import { promptForAuthentication } from "../../src/cli/prompts.js";
+
+test("prompts only for authentication strategies marked available", async () => {
+    const output = new PassThrough();
+    const choices = [];
+    const selected = await promptForAuthentication({
+        authentication: {
+            selection: { required: true, default: "password-session", prompt: "Choose auth" },
+            options: [
+                { id: "password-session", name: "Password/session", status: "available", default: true },
+                { id: "oidc", name: "OIDC", status: "planned" },
+                { id: "none", name: "No auth", status: "available" }
+            ]
+        }
+    }, {
+        output,
+        askQuestion: async message => { choices.push(message); return "2"; }
+    });
+    assert.equal(selected, "none");
+    assert.equal(choices.length, 1);
+    assert.match(output.read().toString(), /Password\/session/);
+    assert.match(output.read()?.toString() || "", /No auth/);
+    assert.doesNotMatch(output.read()?.toString() || "", /OIDC/);
+});
+
+test("uses the only available strategy non-interactively", async () => {
+    const result = await promptForAuthentication({
+        authentication: {
+            selection: { required: true, default: "password-session" },
+            options: [
+                { id: "password-session", name: "Password/session", status: "available", default: true },
+                { id: "oidc", name: "OIDC", status: "planned" }
+            ]
+        }, { });
+    assert.equal(result, "password-session");
+});
