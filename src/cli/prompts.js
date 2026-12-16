@@ -1,9 +1,7 @@
 import { createInterface } from "node:readline/promises";
 
-/** Ask for a project directory name when the create command omits one. */
 export async function promptForProjectName({ input = process.stdin, output = process.stdout, askQuestion } = {}) {
-    let rl;
-    const ask = askQuestion || (message => rl.question(message));
+    let rl; const ask = askQuestion || (message => rl.question(message));
     if (!askQuestion) rl = createInterface({ input, output });
     try {
         while (true) {
@@ -11,31 +9,23 @@ export async function promptForProjectName({ input = process.stdin, output = pro
             if (/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(answer) && answer !== "." && answer !== "..") return answer;
             output.write("Enter a name starting with a letter or number; letters, numbers, dots, underscores and hyphens are allowed.\n");
         }
-    } finally {
-        rl?.close();
-    }
+    } finally { rl?.close(); }
 }
 
-function getLabel(option) {
-    return option.name || option.label || option.id;
-}
-
+function getLabel(option) { return option.name || option.label || option.id; }
 async function askForOption(askQuestion, message, options, defaultId, output) {
-    if (options.length === 0) throw new Error(`No available choices for ${message.toLowerCase()}.`);
+    if (!options?.length) throw new Error(`No available choices for ${message.toLowerCase()}.`);
     const defaultIndex = Math.max(0, options.findIndex(option => option.id === defaultId));
-    const choices = options.map((option, index) =>
-        `  ${index + 1}) ${getLabel(option)}${index === defaultIndex ? " (default)" : ""}`
-    );
+    const choices = options.map((option, index) => `  ${index + 1}) ${getLabel(option)}${index === defaultIndex ? " (default)" : ""}`);
     while (true) {
         output.write(`\n${message}\n${choices.join("\n")}\n`);
         const answer = (await askQuestion(`Choose 1-${options.length} [${defaultIndex + 1}]: `)).trim();
-        if (answer === "") return options[defaultIndex];
+        if (!answer) return options[defaultIndex];
         const choice = Number(answer);
         if (Number.isInteger(choice) && choice >= 1 && choice <= options.length) return options[choice - 1];
         output.write(`Please enter a number between 1 and ${options.length}, or press Enter for the default.\n`);
     }
 }
-
 async function askYesNo(askQuestion, message, output) {
     while (true) {
         const answer = (await askQuestion(`${message} [y/N]: `)).trim().toLowerCase();
@@ -45,41 +35,48 @@ async function askYesNo(askQuestion, message, output) {
     }
 }
 
-/** Collect missing selections; manifest rules remain the source of truth. */
-export async function promptForTechnologies(manifest, {
-    frontend, backend, input = process.stdin, output = process.stdout, askQuestion
-} = {}) {
-    const needsFrontend = frontend === undefined;
-    const needsBackend = backend === undefined;
+export async function promptForTechnologies(manifest, { frontend, backend, input = process.stdin, output = process.stdout, askQuestion } = {}) {
+    const needsFrontend = frontend === undefined, needsBackend = backend === undefined;
     if (!needsFrontend && !needsBackend) return { frontend, backend };
-    let rl;
-    const ask = askQuestion || (message => rl.question(message));
+    let rl; const ask = askQuestion || (message => rl.question(message));
     if (!askQuestion) rl = createInterface({ input, output });
     try {
         let selectedFrontend = frontend;
         if (needsFrontend) {
-            const choices = backend && manifest.compatibility
-                ? manifest.frontends.filter(option => manifest.compatibility[option.id]?.includes(backend))
-                : manifest.frontends;
+            const choices = backend && manifest.compatibility ? manifest.frontends.filter(option => manifest.compatibility[option.id]?.includes(backend)) : manifest.frontends;
             const defaultId = choices.find(option => option.default)?.id || choices[0]?.id;
             selectedFrontend = (await askForOption(ask, "Which frontend would you like to use?", choices, defaultId, output)).id;
         }
         let selectedBackend = backend;
         if (needsBackend) {
-            const compatibleIds = manifest.compatibility?.[selectedFrontend];
-            const choices = compatibleIds
-                ? manifest.backends.filter(option => compatibleIds.includes(option.id))
-                : manifest.backends;
+            const compatible = manifest.compatibility?.[selectedFrontend];
+            const choices = compatible ? manifest.backends.filter(option => compatible.includes(option.id)) : manifest.backends;
             const defaultId = choices.find(option => option.default)?.id || choices[0]?.id;
             selectedBackend = (await askForOption(ask, "Which backend would you like to use?", choices, defaultId, output)).id;
         }
         return { frontend: selectedFrontend, backend: selectedBackend };
-    } finally {
-        rl?.close();
-    }
+    } finally { rl?.close(); }
 }
 
-/** Only asks users to choose when a template declares multiple supported tools. */
+export async function promptForAuthentication(manifest, { authentication, input = process.stdin, output = process.stdout, askQuestion } = {}) {
+    const catalogue = manifest.authentication;
+    if (!catalogue) {
+        if (authentication !== undefined) throw new Error("This template does not support authentication selection.");
+        return undefined;
+    }
+    const available = catalogue.options.filter(option => option.status === "available");
+    if (!available.length) throw new Error("The template does not expose any implemented authentication strategies.");
+    if (authentication !== undefined) return authentication;
+    if (available.length === 1 && !askQuestion && (!process.stdin.isTTY || !process.stdout.isTTY)) return catalogue.selection.default;
+
+    let rl; const ask = askQuestion || (message => rl.question(message));
+    if (!askQuestion) rl = createInterface({ input, output });
+    try {
+        const selected = await askForOption(ask, catalogue.selection.prompt || "Choose an authentication strategy:", available, catalogue.selection.default, output);
+        return selected.id;
+    } finally { rl?.close(); }
+}
+
 export async function promptForTooling(manifest, technologySelection, {
     frontendLinter, backendLinter, prettier = false, ruffFormat = false,
     input = process.stdin, output = process.stdout, askQuestion
@@ -90,12 +87,8 @@ export async function promptForTooling(manifest, technologySelection, {
     const needsBackend = backendLinter === undefined && backendOptions.length > 1;
     const needsPrettier = !prettier && technologySelection.frontend.id !== undefined;
     const needsRuffFormat = !ruffFormat && technologySelection.backend.id === "fastapi";
-    if (!needsFrontend && !needsBackend && !needsPrettier && !needsRuffFormat) {
-        return { frontendLinter, backendLinter, prettier, ruffFormat };
-    }
-
-    let rl;
-    const ask = askQuestion || (message => rl.question(message));
+    if (!needsFrontend && !needsBackend && !needsPrettier && !needsRuffFormat) return { frontendLinter, backendLinter, prettier, ruffFormat };
+    let rl; const ask = askQuestion || (message => rl.question(message));
     if (!askQuestion) rl = createInterface({ input, output });
     try {
         let selectedFrontendLinter = frontendLinter;
@@ -112,13 +105,6 @@ export async function promptForTooling(manifest, technologySelection, {
         if (needsPrettier) selectedPrettier = await askYesNo(ask, "Would you like to add optional Prettier formatting?", output);
         let selectedRuffFormat = ruffFormat;
         if (needsRuffFormat) selectedRuffFormat = await askYesNo(ask, "Would you like to enable optional Ruff formatting for FastAPI?", output);
-        return {
-            frontendLinter: selectedFrontendLinter,
-            backendLinter: selectedBackendLinter,
-            prettier: selectedPrettier,
-            ruffFormat: selectedRuffFormat
-        };
-    } finally {
-        rl?.close();
-    }
+        return { frontendLinter: selectedFrontendLinter, backendLinter: selectedBackendLinter, prettier: selectedPrettier, ruffFormat: selectedRuffFormat };
+    } finally { rl?.close(); }
 }
