@@ -34,7 +34,7 @@ import InputText from "primevue/inputtext";
     "element-plus": `<script setup lang="ts">
 import { ElButton, ElInput } from "element-plus";
 </script>
-<template><section aria-label="UI library smoke test"><ElButton>Library button</ElButton><ElInput aria-label="Library input" /></section></template>`,
+<template><section aria-label="UI library smoke test"><ElButton>Library button</ElButton><ElInput model-value="" aria-label="Library input" /></section></template>`,
     vuetify: `<script setup lang="ts">
 import { VBtn, VTextField } from "vuetify/components";
 </script>
@@ -42,7 +42,7 @@ import { VBtn, VTextField } from "vuetify/components";
     quasar: `<script setup lang="ts">
 import { QBtn, QInput } from "quasar";
 </script>
-<template><section aria-label="UI library smoke test"><QBtn label="Library button" /><QInput label="Library input" /></section></template>`,
+<template><section aria-label="UI library smoke test"><QBtn label="Library button" /><QInput model-value="" label="Library input" /></section></template>`,
     "naive-ui": `<script setup lang="ts">
 import { NButton, NInput } from "naive-ui";
 </script>
@@ -83,7 +83,7 @@ if (framework === "react") {
 }
 
 const browserSmoke = `import assert from "node:assert/strict";
-import { chromium } from "playwright";
+import { chromium, expect } from "playwright";
 
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage();
@@ -104,7 +104,7 @@ try {
   const input = smokeRegion.locator("input").first();
   await input.waitFor({ state: "visible", timeout: 15000 });
   await input.fill("CDIS UI smoke test");
-  assert.equal(await input.inputValue(), "CDIS UI smoke test");
+  await expect(input).toHaveValue("CDIS UI smoke test");
   assert.deepEqual(pageErrors, [], "Library smoke page should not throw browser runtime errors.");
 } finally {
   await browser.close();
