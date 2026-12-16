@@ -109,8 +109,14 @@ jobs:
             --branch ${{ github.head_ref || github.ref_name }} \
             --frontend react \
             --backend express \
+            --frontend-ui mui \
             --backend-validation ${{ matrix.validation }} \
             --no-interactive
+      - name: Install and build generated MUI frontend
+        working-directory: validation-smoke/front-end/react
+        run: |
+          npm ci
+          npm run build
       - name: Install generated backend dependencies
         working-directory: validation-smoke/back-end/express
         run: npm ci
