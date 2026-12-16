@@ -81,7 +81,7 @@ function validateAuth(auth) {
         }
         if (generation.excludePaths !== undefined &&
             (!Array.isArray(generation.excludePaths) || generation.excludePaths.some(item =>
-                typeof item !== "string" || !item.trim() || item.startsWith("/") || item.includes("\\\\") ||
+                typeof item !== "string" || !item.trim() || item.startsWith("/") || item.includes("\\") ||
                 item.split("/").some(segment => !segment || segment === "." || segment === "..")))) {
             throw new Error(`Authentication generation exclusions for '${option.id}' must be safe relative paths.`);
         }
@@ -90,7 +90,7 @@ function validateAuth(auth) {
                 throw new Error(`Authentication generation replacements for '${option.id}' must be an object.`);
             }
             for (const [filePath, content] of Object.entries(generation.replacements)) {
-                if (typeof content !== "string" || filePath.startsWith("/") || filePath.includes("\\\\") ||
+                if (typeof content !== "string" || filePath.startsWith("/") || filePath.includes("\\") ||
                     filePath.split("/").some(segment => !segment || segment === "." || segment === "..")) {
                     throw new Error(`Authentication replacement for '${option.id}' has an invalid path or content.`);
                 }
@@ -99,7 +99,27 @@ function validateAuth(auth) {
     }
     const selected = options.find(option => option.id === selection.default);
     if (selected.status !== "available") throw new Error("Authentication default must be an available option.");
-    if (auth.machineIdentity !== undefined) validateCatalogue(auth.machineIdentity, "authentication.machineIdentity");
+    if (auth.machineIdentity !== undefined) {
+        validateCatalogue(auth.machineIdentity, "authentication.machineIdentity");
+        for (const option of auth.machineIdentity) {
+            if (!AUTH_STATUSES.has(option.status)) {
+                throw new Error(`Machine identity option '${option.id}' must have status available, planned, or deprecated.`);
+            }
+            if (option.status === "available" &&
+                (!option.backendAdapters || typeof option.backendAdapters !== "object" || Array.isArray(option.backendAdapters))) {
+                throw new Error(`Available machine identity option '${option.id}' must declare backendAdapters.`);
+            }
+            if (option.backendAdapters !== undefined) {
+                for (const [backendId, adapterPath] of Object.entries(option.backendAdapters)) {
+                    if (typeof adapterPath !== "string" || !adapterPath.trim() ||
+                        adapterPath.startsWith("/") || adapterPath.includes("\\") ||
+                        adapterPath.split("/").some(segment => !segment || segment === "." || segment === "..")) {
+                        throw new Error(`Machine identity option '${option.id}' has an unsafe backend adapter path for '${backendId}'.`);
+                    }
+                }
+            }
+        }
+    }
 }
 
 export function validateManifest(manifest) {
