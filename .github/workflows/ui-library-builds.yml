@@ -77,7 +77,7 @@ jobs:
           npm run build
       - name: Install Playwright and Chromium for browser smoke testing
         run: |
-          npm install --no-save playwright
+          npm install --no-save @playwright/test
           npx playwright install --with-deps chromium
 
       - name: Verify generated library components render and accept input
