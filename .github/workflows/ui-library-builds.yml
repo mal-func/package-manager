@@ -53,7 +53,7 @@ jobs:
           CDIS_TEMPLATE_REPOSITORY: mal-func/cdis-template-edit
         run: |
           node bin/cdis.js create ui-library-smoke \
-            --branch feat/selectable-frontend-backend-libraries \
+            --branch ${{ github.head_ref || github.ref_name }} \
             --frontend ${{ matrix.frontend }} \
             --backend fastapi \
             --frontend-ui ${{ matrix.library }} \
@@ -89,7 +89,7 @@ jobs:
           CDIS_TEMPLATE_REPOSITORY: mal-func/cdis-template-edit
         run: |
           node bin/cdis.js create validation-smoke \
-            --branch feat/selectable-frontend-backend-libraries \
+            --branch ${{ github.head_ref || github.ref_name }} \
             --frontend react \
             --backend express \
             --backend-validation ${{ matrix.validation }} \
