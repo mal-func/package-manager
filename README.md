@@ -2,7 +2,7 @@
 
 CDIS Template is the project generator and template manager for the canonical [CDIS engineering template](https://github.com/mal-func/cdis-template-edit). It downloads the selected frontend and backend implementations, shared project components and generated-project CI workflow.
 
-The current template offers React or Vue frontends and Express or FastAPI backends. React + Express are the defaults; the template manifest declares all four combinations. The authentication-selection work is being developed across matching feature branches in this repository and the template repository; use `--branch feat/auth-provider-selection` to test the matching template branch until both changes are merged.
+The current template offers React or Vue frontends and Express or FastAPI backends. React + Express are the defaults; the template manifest declares all four combinations. Human authentication and machine identity are separate selections: use `--auth` for user sign-in and `--machine-auth` for workload credentials. The authentication-selection work is being developed across matching feature branches in this repository and the template repository; use `--branch feat/auth-provider-selection` to test the matching template branch until both changes are merged.
 
 ## Requirements
 
@@ -52,7 +52,8 @@ After installing the core package globally with **npm install --global cdis-temp
 |---|---|
 | cdis create [project-name] | Generate a project; prompts for a name when omitted |
 | --frontend FRONTEND_ID | Select a manifest frontend ID |
-| --backend BACKEND_ID | Select a manifest backend ID |\n| --auth AUTH_ID | Select an implemented authentication strategy declared by the template manifest |
+| --backend BACKEND_ID | Select a manifest backend ID |\n| --auth AUTH_ID | Select an implemented human authentication strategy declared by the template manifest |
+| --machine-auth MACHINE_AUTH_ID | Add an implemented machine-to-machine provider independently of human login |
 | --frontend-linter LINTER_ID | Select a frontend linter when alternatives exist |
 | --backend-linter LINTER_ID | Select a backend linter when alternatives exist |
 | --prettier | Add optional Prettier formatting |
@@ -125,6 +126,8 @@ Technology choices are data declared in **cdis-template.json**, not hardcoded CL
 - Other entries in **components** identify shared directories to include.
 - **files.include** adds explicit files such as the generated-project workflow.
 - **files.exclude** excludes matching path segments from the selected tree.
+- Human authentication is selected with `--auth`; machine identity is independently selected with `--machine-auth`. Machine adapters are pruned unless explicitly selected, and machine identity generation rules support safe exclusions and file replacements.
+- A provider marked `planned` or `deprecated` is rejected by the CLI. The current API-key backend primitives remain planned until their full generated-project acceptance matrix passes.
 - **compatibility** lists the backend IDs permitted for each frontend. Only declare combinations that template maintainers intend to support and validate.
 
 For older manifests without compatibility rules, the CLI allows a declared selection but warns that compatibility has not been validated. Manifests without the modern frontend/backend selection arrays use the legacy ZIP-download fallback.
