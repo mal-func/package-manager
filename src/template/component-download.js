@@ -99,10 +99,10 @@ export function selectTemplateFiles(tree, manifest, selection) {
     const directoryRoots = [
         selection.frontend.path,
         selection.backend.path,
-        ...(selection.authentication?.frontendAdapters && typeof selection.authentication.frontendAdapters === "object"
-            ? Object.values(selection.authentication.frontendAdapters) : []),
-        ...(selection.authentication?.backendAdapters && typeof selection.authentication.backendAdapters === "object"
-            ? Object.values(selection.authentication.backendAdapters) : []),
+        ...(selection.authentication?.frontendAdapters?.[selection.frontend.id]
+            ? [selection.authentication.frontendAdapters[selection.frontend.id]] : []),
+        ...(selection.authentication?.backendAdapters?.[selection.backend.id]
+            ? [selection.authentication.backendAdapters[selection.backend.id]] : []),
         ...(manifest.components ?? []).filter(
             component => component !== "front-end" && component !== "back-end"
         )
@@ -190,6 +190,19 @@ export async function downloadSelectedComponents(
 
     const workerCount = Math.max(1, Math.min(concurrency, files.length));
     await Promise.all(Array.from({ length: workerCount }, () => worker()));
+
+    // Profile replacements are applied only after the selected files have
+    // been downloaded. Paths are constrained to files in the project tree.
+    const replacements = selection.authentication?.generation?.replacements ?? {};
+    for (const [relativePath, content] of Object.entries(replacements)) {
+        if (typeof content !== "string") throw new Error(`Invalid generated replacement for '${relativePath}'.`);
+        const destinationPath = safeDestination(destination, relativePath);
+        if (!files.some(file => file.path === relativePath)) {
+            throw new Error(`Authentication replacement target was not selected for download: '${relativePath}'.`);
+        }
+        fs.mkdirSync(path.dirname(destinationPath), { recursive: true });
+        fs.writeFileSync(destinationPath, content, "utf8");
+    }
 
     return {
         downloadedFiles: completed,
