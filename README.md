@@ -18,10 +18,10 @@ Use the npm initializer:
 npm create cdis@latest
 ~~~
 
-It prompts for a project name, frontend, backend and optional developer-tooling choices. You can also provide the project name and stack directly:
+It prompts for a project name, frontend, backend, authentication strategy (where declared) and optional developer-tooling choices. You can also provide the project name and stack directly:
 
 ~~~bash
-npm create cdis@latest -- portal --frontend react --backend express
+npm create cdis@latest -- portal --frontend react --backend express --auth password-session
 npm create cdis@latest -- portal --frontend vue --backend express
 npm create cdis@latest -- portal --frontend react --backend fastapi
 npm create cdis@latest -- portal --frontend vue --backend fastapi
@@ -52,7 +52,7 @@ After installing the core package globally with **npm install --global cdis-temp
 |---|---|
 | cdis create [project-name] | Generate a project; prompts for a name when omitted |
 | --frontend FRONTEND_ID | Select a manifest frontend ID |
-| --backend BACKEND_ID | Select a manifest backend ID |
+| --backend BACKEND_ID | Select a manifest backend ID |\n| --auth AUTH_ID | Select an implemented authentication strategy declared by the template manifest |
 | --frontend-linter LINTER_ID | Select a frontend linter when alternatives exist |
 | --backend-linter LINTER_ID | Select a backend linter when alternatives exist |
 | --prettier | Add optional Prettier formatting |
@@ -62,7 +62,7 @@ After installing the core package globally with **npm install --global cdis-temp
 | --branch BRANCH | Generate from a branch, typically for development |
 | cdis template versions | List published template tags |
 | cdis template info | Show template metadata and technology options |
-| cdis template options | Show selectable IDs and declared compatibility |
+| cdis template options | Show selectable IDs, authentication strategies and declared compatibility |
 | cdis version / cdis help | Show version or help |
 
 Use **--version** or **--branch**, not both. With neither supplied, the CLI uses the configured default branch.
