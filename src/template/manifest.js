@@ -50,7 +50,25 @@ function validateTooling(tooling, frontendIds, backendIds) {
     }
 }
 
-function validateAuth(auth) {
+function validateAdapterMap(adapterMap, label, validIds, pathPrefix) {
+    if (!adapterMap || typeof adapterMap !== "object" || Array.isArray(adapterMap) ||
+        Object.keys(adapterMap).length === 0) {
+        throw new Error(`'${label}' must be a non-empty object of adapter paths.`);
+    }
+    for (const [technologyId, adapterPath] of Object.entries(adapterMap)) {
+        if (validIds && !validIds.has(technologyId)) {
+            throw new Error(`'${label}' references unknown technology '${technologyId}'.`);
+        }
+        if (typeof adapterPath !== "string" || !adapterPath.trim() ||
+            adapterPath.startsWith("/") || adapterPath.includes("\\") ||
+            adapterPath.split("/").some(segment => !segment || segment === "." || segment === "..") ||
+            (pathPrefix && !adapterPath.startsWith(`${pathPrefix}${technologyId}/`))) {
+            throw new Error(`'${label}' has an unsafe adapter path for '${technologyId}'.`);
+        }
+    }
+}
+
+function validateAuth(auth, frontendIds, backendIds) {
     if (!auth || typeof auth !== "object" || Array.isArray(auth)) throw new Error("Manifest 'authentication' must be an object.");
     const selection = auth.selection;
     if (!selection || typeof selection !== "object" || Array.isArray(selection)) throw new Error("Manifest 'authentication.selection' must be an object.");
@@ -65,6 +83,8 @@ function validateAuth(auth) {
             if (!option.frontendAdapters || !option.backendAdapters || typeof option.frontendAdapters !== "object" || typeof option.backendAdapters !== "object") {
                 throw new Error(`Available authentication option '${option.id}' must declare frontendAdapters and backendAdapters.`);
             }
+            validateAdapterMap(option.frontendAdapters, `Authentication frontendAdapters for '${option.id}'`, frontendIds, "front-end/");
+            validateAdapterMap(option.backendAdapters, `Authentication backendAdapters for '${option.id}'`, backendIds, "back-end/");
         }
         if (option.compatibility !== undefined) {
             if (!option.compatibility || typeof option.compatibility !== "object" || Array.isArray(option.compatibility)) throw new Error(`Authentication compatibility for '${option.id}' must be an object.`);
@@ -105,9 +125,8 @@ function validateAuth(auth) {
             if (!AUTH_STATUSES.has(option.status)) {
                 throw new Error(`Machine identity option '${option.id}' must have status available, planned, or deprecated.`);
             }
-            if (option.status === "available" &&
-                (!option.backendAdapters || typeof option.backendAdapters !== "object" || Array.isArray(option.backendAdapters))) {
-                throw new Error(`Available machine identity option '${option.id}' must declare backendAdapters.`);
+            if (option.status === "available") {
+                validateAdapterMap(option.backendAdapters, `Machine identity backendAdapters for '${option.id}'`, backendIds, "back-end/");
             }
             if (option.backendAdapters !== undefined) {
                 for (const [backendId, adapterPath] of Object.entries(option.backendAdapters)) {
@@ -153,7 +172,7 @@ export function validateManifest(manifest) {
             for (const frontendId of Object.keys(compatibility)) if (!frontendIds.has(frontendId)) throw new Error(`Compatibility references unknown frontend '${frontendId}'.`);
         }
     }
-    if (manifest.authentication !== undefined) validateAuth(manifest.authentication);
+    if (manifest.authentication !== undefined) validateAuth(manifest.authentication, hasFrontends ? new Set(manifest.frontends.map(item => item.id)) : undefined, hasBackends ? new Set(manifest.backends.map(item => item.id)) : undefined);
     return manifest;
 }
 
