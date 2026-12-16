@@ -18,3 +18,9 @@ test("rejects unknown auth default",()=>{const v=structuredClone(valid);v.authen
 test("rejects invalid auth status",()=>{const v=structuredClone(valid);v.authentication.options[0].status="enabled";assert.throws(()=>validateManifest(v),/must have status/);});
 test("rejects missing available adapters",()=>{const v=structuredClone(valid);delete v.authentication.options[0].frontendAdapters;assert.throws(()=>validateManifest(v),/must declare frontendAdapters/);});
 test("rejects duplicate auth identifiers",()=>{const v=structuredClone(valid);v.authentication.options.push({...v.authentication.options[1]});assert.throws(()=>validateManifest(v),/Duplicate id/);});
+
+test("rejects invalid machine identity status",()=>{const v=structuredClone(valid);v.authentication.machineIdentity[0].status="enabled";assert.throws(()=>validateManifest(v),/Machine identity option.*must have status/);});
+test("requires backend adapters before machine identity is marked available",()=>{const v=structuredClone(valid);v.authentication.machineIdentity[0].status="available";assert.throws(()=>validateManifest(v),/must declare backendAdapters/);});
+test("accepts available machine identity with backend adapter",()=>{const v=structuredClone(valid);v.authentication.machineIdentity[0]={id:"api-key",status:"available",backendAdapters:{express:"back-end/express/src/machine-auth"}};assert.equal(validateManifest(v),v);});
+test("rejects machine identity adapter paths containing backslashes",()=>{const v=structuredClone(valid);v.authentication.machineIdentity[0].backendAdapters={express:"back-end\\\\express\\\\src"};assert.throws(()=>validateManifest(v),/unsafe backend adapter path/);});
+test("rejects authentication generation paths containing a single backslash",()=>{const v=structuredClone(valid);v.authentication.options[0].generation={excludePaths:["front-end\\\\react"]};assert.throws(()=>validateManifest(v),/safe relative paths/);});
