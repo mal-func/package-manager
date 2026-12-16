@@ -108,10 +108,12 @@ export function selectTemplateFiles(tree, manifest, selection) {
         )
     ];
     const includedPaths = manifest.files?.include ?? [];
+    const excludedAuthPaths = new Set(selection.authentication?.generation?.excludePaths ?? []);
 
     return tree.filter(entry => {
         if (entry.type !== "blob" || entry.mode === "120000") return false;
         if (isExcluded(entry.path, manifest.files?.exclude ?? [])) return false;
+        if ([...excludedAuthPaths].some(excluded => entry.path === excluded || entry.path.startsWith(`${excluded}/`))) return false;
 
         const inSelectedDirectory = directoryRoots.some(root =>
             entry.path.startsWith(`${root}/`)
