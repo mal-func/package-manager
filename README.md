@@ -92,11 +92,11 @@ $env:CDIS_TEMPLATE_BRANCH = "main"
 cdis create portal
 ~~~
 
-The override is used for manifest retrieval, component downloads, tag listing and the legacy archive fallback. The target must be a public GitHub repository accessible to the CLI.
+The override is used for manifest retrieval, component downloads and tag listing. The target must be a public GitHub repository accessible to the CLI.
 
 ## Template manifest contract
 
-Technology choices are data declared in **cdis-template.json**, not hardcoded CLI options. The current template's relevant manifest shape is:
+Technology choices are data declared in **cdis-template.json**, not hardcoded CLI options. The current template manifest uses this structure:
 
 ~~~json
 {
@@ -129,11 +129,9 @@ Technology choices are data declared in **cdis-template.json**, not hardcoded CL
 - **files.exclude** excludes matching path segments from the selected tree.
 - **compatibility** lists the backend IDs permitted for each frontend. Only declare combinations that template maintainers intend to support and validate.
 
-For older manifests without compatibility rules, the CLI allows a declared selection but warns that compatibility has not been validated. Manifests without the modern frontend/backend selection arrays use the legacy ZIP-download fallback.
-
 ## How component downloads work
 
-For a modern manifest, the CLI does not download the entire template repository as a ZIP:
+The CLI does not download the entire template repository as a ZIP:
 
 1. Resolve the selected branch or tag to an immutable Git commit SHA.
 2. Retrieve the manifest and Git tree for that exact commit.
@@ -186,7 +184,7 @@ Selecting a UI library makes that library available to the generated project; it
 
 If developers choose to use components from the selected library, they should adapt them to the template's colours, typography, spacing, borders and responsive behaviour. Importing a library's global stylesheet or reset is an explicit styling decision and may change the appearance. Library selection alone must not change routes, API integrations, state handling or core application behaviour.
 
-shadcn/ui and shadcn-vue are intentionally not listed as ordinary package options. They require a source-generation workflow (component selection, generated files, aliases and styling configuration), which is designed as a separate integration rather than treating package installation as complete setup.
+shadcn/ui and shadcn-vue are not supported library options in the current template manifest.
 
 Library package versions and supported options are data in the template's `cdis-template.json`; the CLI does not hardcode the list. Selected npm dependencies are added to the relevant package.json and the affected package-lock.json is regenerated. Existing defaults leave the generated project unchanged.
 
@@ -209,11 +207,6 @@ The generated-library workflow also:
 - Generates and builds all nine optional React/Vue UI library configurations with real library components imported into the generated app, then uses Playwright to check that the components render and accept input.
 - Generates Express projects with both Zod and Joi, then installs dependencies, runs lint, type-checks the backend and executes its unit tests.
 - Packs the core CLI and npm initializer and exercises the initializer-to-CLI-to-template path with the selected MUI and Joi options.
-
-
-## Legacy template snapshot
-
-The **test/** directory contains an older, monolithic React + Express template snapshot with a legacy manifest shape. Its README files describe that snapshot only. It is not the canonical modular template source used by default; new project generation uses **mal-func/cdis-template-edit** unless the template source is explicitly overridden.
 
 ## Troubleshooting GitHub API responses
 
