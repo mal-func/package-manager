@@ -52,7 +52,8 @@ After installing the core package globally with **npm install --global cdis-temp
 |---|---|
 | cdis create [project-name] | Generate a project; prompts for a name when omitted |
 | --frontend FRONTEND_ID | Select a manifest frontend ID |
-| --backend BACKEND_ID | Select a manifest backend ID |\n| --auth AUTH_ID | Select an implemented human authentication strategy declared by the template manifest |
+| --backend BACKEND_ID | Select a manifest backend ID |
+| --auth AUTH_ID | Select an implemented human authentication strategy declared by the template manifest |
 | --machine-auth MACHINE_AUTH_ID | Add an implemented machine-to-machine provider independently of human login |
 | --frontend-linter LINTER_ID | Select a frontend linter when alternatives exist |
 | --backend-linter LINTER_ID | Select a backend linter when alternatives exist |
