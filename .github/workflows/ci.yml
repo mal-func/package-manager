@@ -52,14 +52,15 @@ jobs:
           CDIS_TEMPLATE_REPOSITORY: mal-func/cdis-template-edit
           TEMPLATE_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
-          mkdir -p ".tmp-npm-create"
+          TMP_DIR="$PWD/.tmp-npm-create"
+          mkdir -p "$TMP_DIR"
           CORE_VERSION=$(node -p "require('./package.json').version")
           INIT_VERSION=$(node -p "require('./packages/create-cdis/package.json').version")
-          npm pack --pack-destination ".tmp-npm-create"
-          (cd packages/create-cdis && npm pack --pack-destination ".tmp-npm-create")
+          npm pack --pack-destination "$TMP_DIR"
+          (cd packages/create-cdis && npm pack --pack-destination "$TMP_DIR")
           OUTPUT=$(npm exec --yes \
-            --package=".tmp-npm-create/cdis-template-$CORE_VERSION.tgz" \
-            --package=".tmp-npm-create/create-cdis-$INIT_VERSION.tgz" \
+            --package="$TMP_DIR/cdis-template-$CORE_VERSION.tgz" \
+            --package="$TMP_DIR/create-cdis-$INIT_VERSION.tgz" \
             -- create-cdis npm-create-smoke \
               --branch "$TEMPLATE_BRANCH" \
               --frontend react \
@@ -72,7 +73,7 @@ jobs:
           test "$(printf '%s\n' "$OUTPUT" | grep -c '^Backend validation library: joi$')" -eq 1
           test -f npm-create-smoke/front-end/react/package.json
           test -f npm-create-smoke/back-end/express/src/lib/validation/joiAdapter.ts
-          rm -rf npm-create-smoke
+          rm -rf npm-create-smoke "$TMP_DIR"
       - name: Check npm initializer entry point syntax
         run: node --check bin/create-cdis.js
         working-directory: packages/create-cdis
