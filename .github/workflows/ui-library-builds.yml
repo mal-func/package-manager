@@ -66,6 +66,10 @@ jobs:
       - name: Add real library components to the generated app for compile smoke testing
         run: node tests/scripts/inject-ui-library-smoke.mjs ui-library-smoke/front-end/${{ matrix.frontend }} ${{ matrix.frontend }} ${{ matrix.library }}
 
+      - name: Configure generated frontend environment
+        working-directory: ui-library-smoke/front-end/${{ matrix.frontend }}
+        run: cp .env.example .env
+
       - name: Install generated frontend dependencies and build
         working-directory: ui-library-smoke/front-end/${{ matrix.frontend }}
         run: |
