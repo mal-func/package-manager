@@ -200,7 +200,8 @@ async function createProject() {
 
     const { ref, refType } = resolveRefOptions();
     const frontend = getOption("--frontend");
-    const backend = getOption("--backend");\n    const authenticationFlag = getOption("--auth");
+    const backend = getOption("--backend");
+    const authenticationFlag = getOption("--auth");
     const frontendLinter = getOption("--frontend-linter");
     const backendLinter = getOption("--backend-linter");
     const prettier = args.includes("--prettier");
