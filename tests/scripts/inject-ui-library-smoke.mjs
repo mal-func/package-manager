@@ -83,7 +83,7 @@ if (framework === "react") {
 }
 
 const browserSmoke = `import assert from "node:assert/strict";
-import { chromium, expect } from "playwright";
+import { chromium, expect } from "@playwright/test";
 
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage();
