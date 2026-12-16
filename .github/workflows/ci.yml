@@ -56,7 +56,7 @@ jobs:
           INIT_VERSION=$(node -p "require('./packages/create-cdis/package.json').version")
           npm pack --pack-destination "$RUNNER_TEMP/cdis-npm-smoke"
           (cd packages/create-cdis && npm pack --pack-destination "$RUNNER_TEMP/cdis-npm-smoke")
-          npm exec --yes \
+          OUTPUT=$(npm exec --yes \
             --package="$RUNNER_TEMP/cdis-npm-smoke/cdis-template-$CORE_VERSION.tgz" \
             --package="$RUNNER_TEMP/cdis-npm-smoke/create-cdis-$INIT_VERSION.tgz" \
             -- create-cdis npm-create-smoke \
@@ -65,7 +65,20 @@ jobs:
               --backend express \
               --frontend-ui mui \
               --backend-validation joi \
-              --no-interactive
+              --no-interactive 2>&1)
+          printf '%s\\n' "$OUTPUT"
+          test "$(printf '%s\\n' "$OUTPUT" | grep -c '^Frontend UI library: mui          test -f npm-create-smoke/back-end/express/src/lib/validation/joiAdapter.ts
+          rm -rf npm-create-smoke
+      - name: Check npm initializer entry point syntax
+        run: node --check bin/create-cdis.js
+        working-directory: packages/create-cdis
+)" -eq 1
+          test "$(printf '%s\\n' "$OUTPUT" | grep -c '^Backend validation library: joi          test -f npm-create-smoke/back-end/express/src/lib/validation/joiAdapter.ts
+          rm -rf npm-create-smoke
+      - name: Check npm initializer entry point syntax
+        run: node --check bin/create-cdis.js
+        working-directory: packages/create-cdis
+)" -eq 1
           test -f npm-create-smoke/front-end/react/package.json
           test -f npm-create-smoke/back-end/express/src/lib/validation/joiAdapter.ts
           rm -rf npm-create-smoke
