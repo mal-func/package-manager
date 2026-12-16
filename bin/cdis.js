@@ -135,12 +135,12 @@ function displayTechnologyOptions(manifest) {
     }
 
     if (manifest.authentication) {
-        console.log("\\nAuthentication strategies:");
+        console.log("\nAuthentication strategies:");
         for (const option of manifest.authentication.options) {
             console.log(`  ${option.id} [${option.status}]${option.id === manifest.authentication.selection.default ? " (default)" : ""} — ${option.name || option.id}`);
         }
         if (manifest.authentication.machineIdentity?.length) {
-            console.log("\\nMachine identity (not human login):");
+            console.log("\nMachine identity (not human login):");
             for (const option of manifest.authentication.machineIdentity) console.log(`  ${option.id} [${option.status}] — ${option.name || option.id}`);
         }
     }
