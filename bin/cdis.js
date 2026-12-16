@@ -90,7 +90,8 @@ Usage:
 
 Options:
   --frontend <id>          Frontend ID declared in cdis-template.json
-  --backend <id>           Backend ID declared in cdis-template.json\n  --auth <id>              Authentication strategy ID declared in cdis-template.json
+  --backend <id>           Backend ID declared in cdis-template.json
+  --auth <id>              Authentication strategy ID declared in cdis-template.json
   --frontend-linter <id>   Choose frontend linter when multiple are supported
   --backend-linter <id>    Choose backend linter when multiple are supported
   --prettier               Add optional Prettier formatting
