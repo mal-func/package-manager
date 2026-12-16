@@ -11,7 +11,7 @@ import { getTemplateVersions } from "../src/template/versions.js";
 import { fetchTemplateSnapshot, downloadSelectedComponents } from "../src/template/component-download.js";
 import { downloadTemplate } from "../src/template/download.js";
 import { extractTemplate } from "../src/template/extract.js";
-import { resolveTechnologySelection, resolveAuthenticationSelection, validateAuthenticationCompatibility } from "../src/template/selection.js";
+import { resolveTechnologySelection, resolveAuthenticationSelection, resolveMachineIdentitySelection, validateAuthenticationCompatibility } from "../src/template/selection.js";
 import { resolveToolingSelection, applyToolingSelection } from "../src/template/tooling.js";
 import { promptForProjectName, promptForTechnologies, promptForTooling, promptForAuthentication } from "../src/cli/prompts.js";
 import { assembleTemplate, writeProjectReadme } from "../src/template/assemble.js";
@@ -54,7 +54,8 @@ Commands:
 Create options:
   --frontend <id>             Select a frontend (default comes from the manifest)
   --backend <id>              Select a backend (default comes from the manifest)
-  --auth <id>                 Select an implemented authentication strategy
+  --auth <id>                 Select an implemented human authentication strategy
+  --machine-auth <id>        Add an implemented machine-to-machine identity provider
   --frontend-linter <id>      Select frontend linter when alternatives exist
   --backend-linter <id>       Select backend linter when alternatives exist
   --prettier                  Add optional Prettier formatting
@@ -91,7 +92,8 @@ Usage:
 Options:
   --frontend <id>          Frontend ID declared in cdis-template.json
   --backend <id>           Backend ID declared in cdis-template.json
-  --auth <id>              Authentication strategy ID declared in cdis-template.json
+  --auth <id>              Human authentication strategy ID declared in cdis-template.json
+  --machine-auth <id>     Machine identity strategy ID declared in cdis-template.json
   --frontend-linter <id>   Choose frontend linter when multiple are supported
   --backend-linter <id>    Choose backend linter when multiple are supported
   --prettier               Add optional Prettier formatting
@@ -204,6 +206,7 @@ async function createProject() {
     const frontend = getOption("--frontend");
     const backend = getOption("--backend");
     const authenticationFlag = getOption("--auth");
+    const machineIdentityFlag = getOption("--machine-auth");
     const frontendLinter = getOption("--frontend-linter");
     const backendLinter = getOption("--backend-linter");
     const prettier = args.includes("--prettier");
@@ -223,6 +226,7 @@ async function createProject() {
             const authenticationId = shouldPrompt ? await promptForAuthentication(manifest, { authentication: authenticationFlag }) : authenticationFlag;
             const authentication = resolveAuthenticationSelection(manifest, authenticationId);
             if (authentication) validateAuthenticationCompatibility(authentication, selection);
+            const machineIdentity = resolveMachineIdentitySelection(manifest, machineIdentityFlag, selection);
             const requestedTools = shouldPrompt
                 ? await promptForTooling(manifest, selection, { frontendLinter, backendLinter, prettier, ruffFormat })
                 : { frontendLinter, backendLinter, prettier, ruffFormat };
@@ -232,6 +236,7 @@ async function createProject() {
             console.log(`Selected frontend: ${selection.frontend.id}`);
             console.log(`Selected backend: ${selection.backend.id}`);
             if (authentication) console.log(`Selected authentication: ${authentication.id}`);
+            if (machineIdentity) console.log(`Selected machine identity: ${machineIdentity.id}`);
             console.log(`Frontend linter: ${tooling.frontendLinter || "not applicable"}`);
             console.log(`Backend linter: ${tooling.backendLinter || "not applicable"}`);
             if (tooling.prettier) console.log("Optional formatter: Prettier");
@@ -242,7 +247,7 @@ async function createProject() {
             }
 
             const result = await downloadSelectedComponents(
-                destination, snapshot, manifest, { ...selection, authentication },
+                destination, snapshot, manifest, { ...selection, authentication, machineIdentity },
                 {
                     concurrency: 8,
                     onProgress: (completed, total) => {
@@ -253,13 +258,13 @@ async function createProject() {
                 }
             );
             applyToolingSelection(destination, selection, tooling);
-            writeProjectReadme(destination, manifest, { ...selection, authentication }, projectName);
+            writeProjectReadme(destination, manifest, { ...selection, authentication, machineIdentity }, projectName);
             console.log(`Skipped ${result.skippedFiles} files outside the selected components.`);
             if (tooling.frontendLinter === "biome" || tooling.backendLinter === "biome" || tooling.prettier) {
                 console.log("Updated JavaScript tooling dependencies and regenerated the affected package-lock.json files.");
             }
         } else {
-            if (frontend || backend || authenticationFlag || frontendLinter || backendLinter || prettier || ruffFormat) {
+            if (frontend || backend || authenticationFlag || machineIdentityFlag || frontendLinter || backendLinter || prettier || ruffFormat) {
                 throw new Error("This template version does not support technology/tooling selection.");
             }
             console.log("This is a legacy template manifest; using the legacy full-template download path.");
