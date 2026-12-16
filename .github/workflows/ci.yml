@@ -45,6 +45,30 @@ jobs:
       - name: Validate npm initializer package contents
         run: npm pack --dry-run
         working-directory: packages/create-cdis
+      - name: Exercise npm initializer with locally packed CLI packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CDIS_TEMPLATE_REPOSITORY: mal-func/cdis-template-edit
+          TEMPLATE_BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/cdis-npm-smoke"
+          CORE_VERSION=$(node -p "require('./package.json').version")
+          INIT_VERSION=$(node -p "require('./packages/create-cdis/package.json').version")
+          npm pack --pack-destination "$RUNNER_TEMP/cdis-npm-smoke"
+          (cd packages/create-cdis && npm pack --pack-destination "$RUNNER_TEMP/cdis-npm-smoke")
+          npm exec --yes \
+            --package="$RUNNER_TEMP/cdis-npm-smoke/cdis-template-$CORE_VERSION.tgz" \
+            --package="$RUNNER_TEMP/cdis-npm-smoke/create-cdis-$INIT_VERSION.tgz" \
+            -- create-cdis npm-create-smoke \
+              --branch "$TEMPLATE_BRANCH" \
+              --frontend react \
+              --backend express \
+              --frontend-ui mui \
+              --backend-validation joi \
+              --no-interactive
+          test -f npm-create-smoke/front-end/react/package.json
+          test -f npm-create-smoke/back-end/express/src/lib/validation/joiAdapter.ts
+          rm -rf npm-create-smoke
       - name: Check npm initializer entry point syntax
         run: node --check bin/create-cdis.js
         working-directory: packages/create-cdis
