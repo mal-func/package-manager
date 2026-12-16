@@ -1,7 +1,5 @@
-# Legacy React frontend snapshot
+# Sample React frontend
 
-This README belongs to the historical project snapshot under **package-manager/test/**. It describes the React frontend in that snapshot, not the current modular CDIS template.
+This directory contains the React frontend included in the repository's sample project tree. It illustrates the frontend portion of that sample layout; it is not the frontend source downloaded for newly generated projects.
 
-For new projects, the canonical template provides selectable React and Vue implementations under **front-end/react/** and **front-end/vue/** in [mal-func/cdis-template-edit](https://github.com/mal-func/cdis-template-edit).
-
-Do not use sibling-repository links or setup instructions from this historical snapshot as instructions for the current modular generator. See [test/README.md](../README.md) for the scope of this directory.
+For the current React and Vue implementations used by the generator, see the [canonical template repository](https://github.com/mal-func/cdis-template-edit), including its [React frontend guide](https://github.com/mal-func/cdis-template-edit/blob/main/front-end/react/README.md) and [Vue frontend guide](https://github.com/mal-func/cdis-template-edit/blob/main/front-end/vue/README.md).

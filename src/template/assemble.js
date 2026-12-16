@@ -24,7 +24,7 @@ function copyDirectory(sourceRoot, relativeSource, destination, excluded) {
     });
 }
 
-export function writeProjectReadme(destination, manifest, selection, projectName) {
+export function writeProjectReadme(destination, manifest, selection, projectName, librarySelection) {
     const frontendReadme = selection.frontend.path + "/README.md";
     const backendReadme = selection.backend.path + "/README.md";
     const frontend = selection.frontend.id;
@@ -68,6 +68,10 @@ export function writeProjectReadme(destination, manifest, selection, projectName
         "## Selected stack",
         "- Frontend: **" + frontend + "** — " + selection.frontend.path + "/",
         "- Backend: **" + backend + "** — " + selection.backend.path + "/",
+        ...(librarySelection ? [
+            "- Frontend UI library: **" + (librarySelection.frontendUi || "not selected") + "**",
+            "- Backend validation: **" + (librarySelection.backendValidation || "not selected") + "**"
+        ] : []),
         "",
         "## Getting started",
         "- Frontend guide: [" + frontendReadme + "](" + frontendReadme + ")",

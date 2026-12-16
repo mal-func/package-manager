@@ -1,4 +1,4 @@
-# CDIS Template
+# CDIS Template Manager
 
 CDIS Template is the project generator and template manager for the canonical [CDIS engineering template](https://github.com/mal-func/cdis-template-edit). It downloads the selected frontend and backend implementations, shared project components and generated-project CI workflow.
 
@@ -18,7 +18,7 @@ Use the npm initializer:
 npm create cdis@latest
 ~~~
 
-It prompts for a project name, frontend, backend and optional developer-tooling choices. You can also provide the project name and stack directly:
+It prompts for a project name, frontend, backend, developer-tooling choices and applicable optional library choices. React and Vue offer selectable UI libraries; Express offers Zod or Joi validation, while FastAPI uses native Pydantic validation. You can also provide the project name and stack directly:
 
 ~~~bash
 npm create cdis@latest -- portal --frontend react --backend express
@@ -55,6 +55,8 @@ After installing the core package globally with **npm install --global cdis-temp
 | --backend BACKEND_ID | Select a manifest backend ID |
 | --frontend-linter LINTER_ID | Select a frontend linter when alternatives exist |
 | --backend-linter LINTER_ID | Select a backend linter when alternatives exist |
+| --frontend-ui UI_ID | Select a React/Vue UI library declared by the template |
+| --backend-validation VALIDATOR_ID | Select the Express validation option declared by the template |
 | --prettier | Add optional Prettier formatting |
 | --ruff-format | Enable optional Ruff formatting for FastAPI |
 | --no-interactive | Use manifest defaults and skip optional prompts |
@@ -90,11 +92,11 @@ $env:CDIS_TEMPLATE_BRANCH = "main"
 cdis create portal
 ~~~
 
-The override is used for manifest retrieval, component downloads, tag listing and the legacy archive fallback. The target must be a public GitHub repository accessible to the CLI.
+The override is used for manifest retrieval, component downloads and tag listing. The target must be a public GitHub repository accessible to the CLI.
 
 ## Template manifest contract
 
-Technology choices are data declared in **cdis-template.json**, not hardcoded CLI options. The current template's relevant manifest shape is:
+Technology choices are data declared in **cdis-template.json**, not hardcoded CLI options. The current template manifest uses this structure:
 
 ~~~json
 {
@@ -127,11 +129,9 @@ Technology choices are data declared in **cdis-template.json**, not hardcoded CL
 - **files.exclude** excludes matching path segments from the selected tree.
 - **compatibility** lists the backend IDs permitted for each frontend. Only declare combinations that template maintainers intend to support and validate.
 
-For older manifests without compatibility rules, the CLI allows a declared selection but warns that compatibility has not been validated. Manifests without the modern frontend/backend selection arrays use the legacy ZIP-download fallback.
-
 ## How component downloads work
 
-For a modern manifest, the CLI does not download the entire template repository as a ZIP:
+The CLI does not download the entire template repository as a ZIP:
 
 1. Resolve the selected branch or tag to an immutable Git commit SHA.
 2. Retrieve the manifest and Git tree for that exact commit.
@@ -157,6 +157,37 @@ The current template manifest declares:
 
 Interactive mode asks about available linter alternatives and optional formatters. Use the linter flags, **--prettier**, **--ruff-format** and **--no-interactive** for non-interactive generation. When Biome or Prettier changes JavaScript dependencies, the CLI regenerates each affected package-lock.json with a temporary npm 11.6.0 invocation. This keeps the lockfile consistent with package.json and avoids asking users to regenerate it themselves. The generated lockfile can then be installed with the user's normal npm version (npm 10+).
 
+## Optional library integrations
+
+The template manifest declares library choices for the selected stack. Interactive creation prompts for these when more than one option is available. Non-interactive creation uses the manifest defaults; use flags to override them:
+
+~~~bash
+cdis create portal --frontend react --backend express --frontend-ui mui --backend-validation joi
+cdis create portal --frontend vue --backend fastapi --frontend-ui primevue
+cdis create portal --frontend react --backend express --frontend-ui chakra
+cdis create portal --frontend react --backend express --frontend-ui mantine
+cdis create portal --frontend vue --backend express --frontend-ui vuetify
+cdis create portal --frontend vue --backend express --frontend-ui quasar
+cdis create portal --frontend vue --backend express --frontend-ui naive-ui
+~~~
+
+Current options:
+
+- React UI: existing Tailwind/Radix setup (default), Material UI, Chakra UI, Ant Design, or Mantine. MUI, Chakra UI and Mantine receive their root providers; Ant Design works through component imports and runtime styling. The CLI does not add MUI CssBaseline or Mantine's global stylesheet.
+- Vue UI: existing styles (default), PrimeVue, Element Plus, Vuetify, Quasar, or Naive UI. PrimeVue, Element Plus and Vuetify are registered in the Vue app; Quasar also receives its Vite plugin; Naive UI is available through component imports. The CLI does not import global UI-library stylesheets or CSS resets by default.
+- Express validation: existing Zod implementation (default), or Joi as a replacement. The Joi option rewrites the generated request DTO schemas and validation middleware, moves Zod to development dependencies for the existing validation tests, and preserves the validation contract.
+- FastAPI validation: Pydantic, the native FastAPI validation system.
+
+### Visual consistency
+
+Selecting a UI library makes that library available to the generated project; it does not automatically replace the template's existing screens or change their visual design. The generated React and Vue applications continue to use the template's own components and design tokens. The CLI avoids adding global CSS resets and library-wide stylesheets during generation so the existing appearance is preserved.
+
+If developers choose to use components from the selected library, they should adapt them to the template's colours, typography, spacing, borders and responsive behaviour. Importing a library's global stylesheet or reset is an explicit styling decision and may change the appearance. Library selection alone must not change routes, API integrations, state handling or core application behaviour.
+
+shadcn/ui and shadcn-vue are not supported library options in the current template manifest.
+
+Library package versions and supported options are data in the template's `cdis-template.json`; the CLI does not hardcode the list. Selected npm dependencies are added to the relevant package.json and the affected package-lock.json is regenerated. Existing defaults leave the generated project unchanged.
+
 ## Tests and CI
 
 Run the local unit and component tests:
@@ -172,9 +203,10 @@ The GitHub Actions workflow also runs live GitHub integration tests:
 
 These live tests run in CI against the configured public template repository. A local **npm test** does not enable those live-test flags.
 
-## Legacy template snapshot
-
-The **test/** directory contains an older, monolithic React + Express template snapshot with a legacy manifest shape. Its README files describe that snapshot only. It is not the canonical modular template source used by default; new project generation uses **mal-func/cdis-template-edit** unless the template source is explicitly overridden.
+The generated-library workflow also:
+- Generates and builds all nine optional React/Vue UI library configurations with real library components imported into the generated app, then uses Playwright to check that the components render and accept input.
+- Generates Express projects with both Zod and Joi, then installs dependencies, runs lint, type-checks the backend and executes its unit tests.
+- Packs the core CLI and npm initializer and exercises the initializer-to-CLI-to-template path with the selected MUI and Joi options.
 
 ## Troubleshooting GitHub API responses
 

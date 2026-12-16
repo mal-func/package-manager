@@ -1,0 +1,148 @@
+name: Generated UI library builds
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  generated-frontend-build:
+    name: ${{ matrix.frontend }} / ${{ matrix.library }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - frontend: react
+            library: mui
+          - frontend: react
+            library: chakra
+          - frontend: react
+            library: antd
+          - frontend: react
+            library: mantine
+          - frontend: vue
+            library: primevue
+          - frontend: vue
+            library: element-plus
+          - frontend: vue
+            library: vuetify
+          - frontend: vue
+            library: quasar
+          - frontend: vue
+            library: naive-ui
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22.13.1
+          cache: npm
+
+      - name: Install CLI dependencies
+        run: npm ci
+
+      - name: Generate project using the matching template feature branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CDIS_TEMPLATE_REPOSITORY: mal-func/cdis-template-edit
+        run: |
+          node bin/cdis.js create ui-library-smoke \
+            --branch ${{ github.head_ref || github.ref_name }} \
+            --frontend ${{ matrix.frontend }} \
+            --backend fastapi \
+            --frontend-ui ${{ matrix.library }} \
+            --no-interactive
+
+      - name: Add real library components to the generated app for compile smoke testing
+        run: node tests/scripts/inject-ui-library-smoke.mjs ui-library-smoke/front-end/${{ matrix.frontend }} ${{ matrix.frontend }} ${{ matrix.library }}
+
+      - name: Configure generated frontend environment
+        working-directory: ui-library-smoke/front-end/${{ matrix.frontend }}
+        run: cp .env.example .env
+
+      - name: Install generated frontend dependencies and build
+        working-directory: ui-library-smoke/front-end/${{ matrix.frontend }}
+        run: |
+          npm ci
+          npm run build
+      - name: Install Playwright and Chromium for browser smoke testing
+        run: |
+          npm install --no-save @playwright/test
+          npx playwright install --with-deps chromium
+
+      - name: Verify generated library components render and accept input
+        working-directory: ui-library-smoke/front-end/${{ matrix.frontend }}
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/cdis-vite-preview.log 2>&1 &
+          PREVIEW_PID=$!
+          trap 'kill "$PREVIEW_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173 >/dev/null; then break; fi
+            sleep 2
+          done
+          if ! curl -fsS http://127.0.0.1:4173 >/dev/null; then
+            echo "Vite preview failed to start; preview log follows:"
+            cat /tmp/cdis-vite-preview.log
+            exit 1
+          fi
+          node library-smoke.e2e.mjs
+
+  generated-express-validation:
+    name: Express validation / ${{ matrix.validation }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        validation: [zod, joi]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22.13.1
+          cache: npm
+      - name: Install CLI dependencies
+        run: npm ci
+      - name: Generate Express project with selected validator
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CDIS_TEMPLATE_REPOSITORY: mal-func/cdis-template-edit
+        run: |
+          node bin/cdis.js create validation-smoke \
+            --branch ${{ github.head_ref || github.ref_name }} \
+            --frontend react \
+            --backend express \
+            --frontend-ui mui \
+            --backend-validation ${{ matrix.validation }} \
+            --no-interactive
+      - name: Install and build generated MUI frontend
+        working-directory: validation-smoke/front-end/react
+        run: |
+          npm ci
+          npm run build
+      - name: Install generated backend dependencies
+        working-directory: validation-smoke/back-end/express
+        run: npm ci
+      - name: Generate Prisma client
+        working-directory: validation-smoke/back-end/express
+        env:
+          DATABASE_URL: mysql://test:test@localhost:3308/test_unused
+        run: npx prisma generate
+      - name: Lint generated backend
+        working-directory: validation-smoke/back-end/express
+        run: npm run lint
+      - name: Type-check generated backend
+        working-directory: validation-smoke/back-end/express
+        run: npm run build
+      - name: Run generated backend unit tests
+        working-directory: validation-smoke/back-end/express
+        run: npm test

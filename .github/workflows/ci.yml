@@ -2,8 +2,12 @@ name: CLI CI
 
 on:
   push:
-    branches: [main, "feat/**"]
+    branches: [main]
   pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -45,6 +49,35 @@ jobs:
       - name: Validate npm initializer package contents
         run: npm pack --dry-run
         working-directory: packages/create-cdis
+      - name: Exercise npm initializer with locally packed CLI packages
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CDIS_TEMPLATE_REPOSITORY: mal-func/cdis-template-edit
+          TEMPLATE_BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          TMP_DIR="$PWD/.tmp-npm-create"
+          mkdir -p "$TMP_DIR"
+          CORE_VERSION=$(node -p "require('./package.json').version")
+          INIT_VERSION=$(node -p "require('./packages/create-cdis/package.json').version")
+          npm pack --pack-destination "$TMP_DIR"
+          (cd packages/create-cdis && npm pack --pack-destination "$TMP_DIR")
+          OUTPUT=$(npm exec --yes \
+            --package="$TMP_DIR/cdis-template-$CORE_VERSION.tgz" \
+            --package="$TMP_DIR/create-cdis-$INIT_VERSION.tgz" \
+            -- create-cdis npm-create-smoke \
+              --branch "$TEMPLATE_BRANCH" \
+              --frontend react \
+              --backend express \
+              --frontend-ui mui \
+              --backend-validation joi \
+              --no-interactive 2>&1)
+          printf '%s\n' "$OUTPUT"
+          test "$(printf '%s\n' "$OUTPUT" | grep -c '^Frontend UI library: mui')" -eq 1
+          test "$(printf '%s\n' "$OUTPUT" | grep -c '^Backend validation library: joi')" -eq 1
+          test -f npm-create-smoke/front-end/react/package.json
+          test -f npm-create-smoke/back-end/express/src/lib/validation/joiAdapter.ts
+          rm -rf npm-create-smoke "$TMP_DIR"
       - name: Check npm initializer entry point syntax
         run: node --check bin/create-cdis.js
         working-directory: packages/create-cdis

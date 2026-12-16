@@ -122,3 +122,34 @@ export async function promptForTooling(manifest, technologySelection, {
         rl?.close();
     }
 }
+
+
+/** Prompt for manifest-declared UI and backend validation libraries. */
+export async function promptForLibraries(manifest, technologySelection, {
+    frontendUi, backendValidation, input = process.stdin, output = process.stdout, askQuestion
+} = {}) {
+    const frontendOptions = manifest.libraries?.frontends?.[technologySelection.frontend.id]?.ui?.options ?? [];
+    const backendOptions = manifest.libraries?.backends?.[technologySelection.backend.id]?.validation?.options ?? [];
+    const needsFrontend = frontendUi === undefined && frontendOptions.length > 1;
+    const needsBackend = backendValidation === undefined && backendOptions.length > 1;
+    if (!needsFrontend && !needsBackend) return { frontendUi, backendValidation };
+
+    let rl;
+    const ask = askQuestion || (message => rl.question(message));
+    if (!askQuestion) rl = createInterface({ input, output });
+    try {
+        let selectedFrontendUi = frontendUi;
+        if (needsFrontend) {
+            const defaultId = frontendOptions.find(option => option.default)?.id || frontendOptions[0].id;
+            selectedFrontendUi = (await askForOption(ask, "Which frontend UI library would you like to use?", frontendOptions, defaultId, output)).id;
+        }
+        let selectedBackendValidation = backendValidation;
+        if (needsBackend) {
+            const defaultId = backendOptions.find(option => option.default)?.id || backendOptions[0].id;
+            selectedBackendValidation = (await askForOption(ask, "Which backend validation library would you like to use?", backendOptions, defaultId, output)).id;
+        }
+        return { frontendUi: selectedFrontendUi, backendValidation: selectedBackendValidation };
+    } finally {
+        rl?.close();
+    }
+}

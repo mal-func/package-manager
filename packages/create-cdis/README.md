@@ -30,6 +30,17 @@ npm create cdis@latest -- portal --frontend react --backend fastapi
 npm create cdis@latest -- portal --frontend vue --backend fastapi
 ~~~
 
+Optional library choices are also available during interactive creation. You can select a React/Vue UI library and, for Express, a request-validation library. Non-interactive examples:
+
+~~~bash
+npm create cdis@latest -- portal --frontend react --backend express --frontend-ui mui --backend-validation joi
+npm create cdis@latest -- portal --frontend vue --backend fastapi --frontend-ui primevue
+~~~
+
+Supported frontend choices are MUI, Chakra UI, Ant Design and Mantine for React; PrimeVue, Element Plus, Vuetify, Quasar and Naive UI for Vue. The default `none` choice preserves the template's existing UI. Express supports Zod (default) or Joi. FastAPI uses its native Pydantic validation and has no alternative validator.
+
+Selecting a UI library installs it and performs its required provider/plugin setup; it does not redesign existing screens. Developers can adopt its components and align their styling with CDIS design tokens. The CLI does not automatically add library-wide CSS resets or stylesheets. Selecting Joi changes the generated Express DTO schemas and validation middleware; it is more than a dependency-only installation.
+
 Forward template commands and help to the core CLI:
 
 ~~~bash
