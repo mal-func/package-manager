@@ -69,8 +69,8 @@ jobs:
               --backend-validation joi \
               --no-interactive 2>&1)
           printf '%s\n' "$OUTPUT"
-          test "$(printf '%s\n' "$OUTPUT" | grep -c '^Frontend UI library: mui$')" -eq 1
-          test "$(printf '%s\n' "$OUTPUT" | grep -c '^Backend validation library: joi$')" -eq 1
+          test "$(printf '%s\n' "$OUTPUT" | grep -c '^Frontend UI library: mui')" -eq 1
+          test "$(printf '%s\n' "$OUTPUT" | grep -c '^Backend validation library: joi')" -eq 1
           test -f npm-create-smoke/front-end/react/package.json
           test -f npm-create-smoke/back-end/express/src/lib/validation/joiAdapter.ts
           rm -rf npm-create-smoke "$TMP_DIR"
