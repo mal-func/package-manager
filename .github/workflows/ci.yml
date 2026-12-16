@@ -46,19 +46,20 @@ jobs:
         run: npm pack --dry-run
         working-directory: packages/create-cdis
       - name: Exercise npm initializer with locally packed CLI packages
+        shell: bash
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CDIS_TEMPLATE_REPOSITORY: mal-func/cdis-template-edit
           TEMPLATE_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
-          mkdir -p "$RUNNER_TEMP/cdis-npm-smoke"
+          mkdir -p ".tmp-npm-create"
           CORE_VERSION=$(node -p "require('./package.json').version")
           INIT_VERSION=$(node -p "require('./packages/create-cdis/package.json').version")
-          npm pack --pack-destination "$RUNNER_TEMP/cdis-npm-smoke"
-          (cd packages/create-cdis && npm pack --pack-destination "$RUNNER_TEMP/cdis-npm-smoke")
+          npm pack --pack-destination ".tmp-npm-create"
+          (cd packages/create-cdis && npm pack --pack-destination ".tmp-npm-create")
           OUTPUT=$(npm exec --yes \
-            --package="$RUNNER_TEMP/cdis-npm-smoke/cdis-template-$CORE_VERSION.tgz" \
-            --package="$RUNNER_TEMP/cdis-npm-smoke/create-cdis-$INIT_VERSION.tgz" \
+            --package=".tmp-npm-create/cdis-template-$CORE_VERSION.tgz" \
+            --package=".tmp-npm-create/create-cdis-$INIT_VERSION.tgz" \
             -- create-cdis npm-create-smoke \
               --branch "$TEMPLATE_BRANCH" \
               --frontend react \
