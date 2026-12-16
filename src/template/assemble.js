@@ -30,6 +30,7 @@ export function writeProjectReadme(destination, manifest, selection, projectName
     const frontend = selection.frontend.id;
     const backend = selection.backend.id;
     const auth = selection.authentication;
+    const machineIdentity = selection.machineIdentity;
     const composeDirectory = path.join(destination, "deployment", "compose");
 
     if (fs.existsSync(composeDirectory)) {
@@ -70,6 +71,7 @@ export function writeProjectReadme(destination, manifest, selection, projectName
         "- Frontend: **" + frontend + "** — " + selection.frontend.path + "/",
         "- Backend: **" + backend + "** — " + selection.backend.path + "/",
         ...(auth ? ["- Authentication: **" + auth.id + "** — " + (auth.name || auth.id)] : []),
+        ...(machineIdentity ? ["- Machine identity: **" + machineIdentity.id + "** — " + (machineIdentity.name || machineIdentity.id)] : ["- Machine identity: **none selected**"]),
         "",
         "## Getting started",
         "- Frontend guide: [" + frontendReadme + "](" + frontendReadme + ")",
