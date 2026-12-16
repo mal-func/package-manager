@@ -99,6 +99,10 @@ export function selectTemplateFiles(tree, manifest, selection) {
     const directoryRoots = [
         selection.frontend.path,
         selection.backend.path,
+        ...(selection.authentication?.frontendAdapters && typeof selection.authentication.frontendAdapters === "object"
+            ? Object.values(selection.authentication.frontendAdapters) : []),
+        ...(selection.authentication?.backendAdapters && typeof selection.authentication.backendAdapters === "object"
+            ? Object.values(selection.authentication.backendAdapters) : []),
         ...(manifest.components ?? []).filter(
             component => component !== "front-end" && component !== "back-end"
         )
