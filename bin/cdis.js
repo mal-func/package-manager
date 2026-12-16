@@ -11,9 +11,9 @@ import { getTemplateVersions } from "../src/template/versions.js";
 import { fetchTemplateSnapshot, downloadSelectedComponents } from "../src/template/component-download.js";
 import { downloadTemplate } from "../src/template/download.js";
 import { extractTemplate } from "../src/template/extract.js";
-import { resolveTechnologySelection } from "../src/template/selection.js";
+import { resolveTechnologySelection, resolveAuthenticationSelection, validateAuthenticationCompatibility } from "../src/template/selection.js";
 import { resolveToolingSelection, applyToolingSelection } from "../src/template/tooling.js";
-import { promptForProjectName, promptForTechnologies, promptForTooling } from "../src/cli/prompts.js";
+import { promptForProjectName, promptForTechnologies, promptForTooling, promptForAuthentication } from "../src/cli/prompts.js";
 import { assembleTemplate, writeProjectReadme } from "../src/template/assemble.js";
 
 const CLI_VERSION = "1.0.0";
@@ -47,13 +47,13 @@ Commands:
   create [project-name]       Create a project from the CDIS template (prompts if omitted)
   template versions           List published template versions
   template info               Show template details and available technologies
-  template options            List selectable frontend/backend options
+  template options            List selectable frontend/backend/authentication options
   version                     Show the installed CLI version
   help                        Show this help message
 
 Create options:
   --frontend <id>             Select a frontend (default comes from the manifest)
-  --backend <id>              Select a backend (default comes from the manifest)
+  --backend <id>              Select a backend (default comes from the manifest)\n  --auth <id>                 Select an implemented authentication strategy
   --frontend-linter <id>      Select frontend linter when alternatives exist
   --backend-linter <id>       Select backend linter when alternatives exist
   --prettier                  Add optional Prettier formatting
@@ -89,7 +89,7 @@ Usage:
 
 Options:
   --frontend <id>          Frontend ID declared in cdis-template.json
-  --backend <id>           Backend ID declared in cdis-template.json
+  --backend <id>           Backend ID declared in cdis-template.json\n  --auth <id>              Authentication strategy ID declared in cdis-template.json
   --frontend-linter <id>   Choose frontend linter when multiple are supported
   --backend-linter <id>    Choose backend linter when multiple are supported
   --prettier               Add optional Prettier formatting
@@ -132,6 +132,17 @@ function displayTechnologyOptions(manifest) {
         }
     } else {
         console.log("\nCompatibility: not declared by this template version.");
+    }
+
+    if (manifest.authentication) {
+        console.log("\\nAuthentication strategies:");
+        for (const option of manifest.authentication.options) {
+            console.log(`  ${option.id} [${option.status}]${option.id === manifest.authentication.selection.default ? " (default)" : ""} — ${option.name || option.id}`);
+        }
+        if (manifest.authentication.machineIdentity?.length) {
+            console.log("\\nMachine identity (not human login):");
+            for (const option of manifest.authentication.machineIdentity) console.log(`  ${option.id} [${option.status}] — ${option.name || option.id}`);
+        }
     }
 
     if (manifest.tooling) {
@@ -189,7 +200,7 @@ async function createProject() {
 
     const { ref, refType } = resolveRefOptions();
     const frontend = getOption("--frontend");
-    const backend = getOption("--backend");
+    const backend = getOption("--backend");\n    const authenticationFlag = getOption("--auth");
     const frontendLinter = getOption("--frontend-linter");
     const backendLinter = getOption("--backend-linter");
     const prettier = args.includes("--prettier");
@@ -213,7 +224,7 @@ async function createProject() {
 
             console.log(`Template: ${manifest.name} (${ref}, ${snapshot.sha.slice(0, 7)})`);
             console.log(`Selected frontend: ${selection.frontend.id}`);
-            console.log(`Selected backend: ${selection.backend.id}`);
+            console.log(`Selected backend: ${selection.backend.id}`);\n            if (authentication) console.log(`Selected authentication: ${authentication.id}`);
             console.log(`Frontend linter: ${tooling.frontendLinter || "not applicable"}`);
             console.log(`Backend linter: ${tooling.backendLinter || "not applicable"}`);
             if (tooling.prettier) console.log("Optional formatter: Prettier");
@@ -224,7 +235,7 @@ async function createProject() {
             }
 
             const result = await downloadSelectedComponents(
-                destination, snapshot, manifest, selection,
+                destination, snapshot, manifest, { ...selection, authentication },
                 {
                     concurrency: 8,
                     onProgress: (completed, total) => {
@@ -235,13 +246,13 @@ async function createProject() {
                 }
             );
             applyToolingSelection(destination, selection, tooling);
-            writeProjectReadme(destination, manifest, selection, projectName);
+            writeProjectReadme(destination, manifest, { ...selection, authentication }, projectName);
             console.log(`Skipped ${result.skippedFiles} files outside the selected components.`);
             if (tooling.frontendLinter === "biome" || tooling.backendLinter === "biome" || tooling.prettier) {
                 console.log("Updated JavaScript tooling dependencies and regenerated the affected package-lock.json files.");
             }
         } else {
-            if (frontend || backend || frontendLinter || backendLinter || prettier || ruffFormat) {
+            if (frontend || backend || authenticationFlag || frontendLinter || backendLinter || prettier || ruffFormat) {
                 throw new Error("This template version does not support technology/tooling selection.");
             }
             console.log("This is a legacy template manifest; using the legacy full-template download path.");
