@@ -46,3 +46,34 @@ export function validateAuthenticationCompatibility(authentication, technologySe
     }
     return true;
 }
+
+
+/**
+ * Machine identity is opt-in and independent from human sign-in. An omitted
+ * machine strategy means the generated project has no machine credential
+ * provider selected.
+ */
+export function resolveMachineIdentitySelection(manifest, requestedId, technologySelection) {
+    const catalogue = manifest.authentication?.machineIdentity;
+    if (!catalogue) {
+        if (requestedId !== undefined) throw new Error("This template does not support machine identity selection.");
+        return null;
+    }
+    if (requestedId === undefined) return null;
+
+    if (typeof requestedId !== "string" || !requestedId.trim()) {
+        throw new Error("Please provide a valid machine identity id.");
+    }
+    const option = catalogue.find(item => item.id === requestedId);
+    if (!option) {
+        throw new Error(`Unknown machine identity strategy '${requestedId}'. Available options: ${catalogue.map(item => item.id).join(", ")}.`);
+    }
+    if (option.status !== "available") {
+        throw new Error(`Machine identity strategy '${requestedId}' is not implemented yet (status: ${option.status}). Choose an available strategy.`);
+    }
+    const adapterPath = option.backendAdapters?.[technologySelection.backend.id];
+    if (!adapterPath) {
+        throw new Error(`Machine identity strategy '${requestedId}' does not support backend '${technologySelection.backend.id}'.`);
+    }
+    return option;
+}
