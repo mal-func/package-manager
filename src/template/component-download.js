@@ -111,11 +111,18 @@ export function selectTemplateFiles(tree, manifest, selection) {
     ];
     const includedPaths = manifest.files?.include ?? [];
     const excludedAuthPaths = new Set(selection.authentication?.generation?.excludePaths ?? []);
+    // Machine identity is optional. Since backend adapters live inside the
+    // selected backend tree, explicitly prune every unselected provider
+    // adapter so its implementation is not shipped by default.
+    const selectedMachineAdapter = selection.machineIdentity?.backendAdapters?.[selection.backend.id];
+    const excludedMachinePaths = (manifest.authentication?.machineIdentity ?? [])
+        .flatMap(option => Object.values(option.backendAdapters ?? {}))
+        .filter(adapterPath => adapterPath !== selectedMachineAdapter);
 
     return tree.filter(entry => {
         if (entry.type !== "blob" || entry.mode === "120000") return false;
         if (isExcluded(entry.path, manifest.files?.exclude ?? [])) return false;
-        if ([...excludedAuthPaths].some(excluded => entry.path === excluded || entry.path.startsWith(`${excluded}/`))) return false;
+        if ([...excludedAuthPaths, ...excludedMachinePaths].some(excluded => entry.path === excluded || entry.path.startsWith(`${excluded}/`))) return false;
 
         const inSelectedDirectory = directoryRoots.some(root =>
             entry.path.startsWith(`${root}/`)
