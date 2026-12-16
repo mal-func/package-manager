@@ -110,7 +110,10 @@ export function selectTemplateFiles(tree, manifest, selection) {
         )
     ];
     const includedPaths = manifest.files?.include ?? [];
-    const excludedAuthPaths = new Set(selection.authentication?.generation?.excludePaths ?? []);
+    const excludedAuthPaths = new Set([
+        ...(selection.authentication?.generation?.excludePaths ?? []),
+        ...(selection.machineIdentity?.generation?.excludePaths ?? [])
+    ]);
     // Machine identity is optional. Since backend adapters live inside the
     // selected backend tree, explicitly prune every unselected provider
     // adapter so its implementation is not shipped by default.
@@ -202,7 +205,10 @@ export async function downloadSelectedComponents(
 
     // Profile replacements are applied only after the selected files have
     // been downloaded. Paths are constrained to files in the project tree.
-    const replacements = selection.authentication?.generation?.replacements ?? {};
+    const replacements = {
+        ...(selection.authentication?.generation?.replacements ?? {}),
+        ...(selection.machineIdentity?.generation?.replacements ?? {})
+    };
     for (const [relativePath, content] of Object.entries(replacements)) {
         if (typeof content !== "string") throw new Error(`Invalid generated replacement for '${relativePath}'.`);
         const destinationPath = safeDestination(destination, relativePath);
