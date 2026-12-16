@@ -126,17 +126,37 @@ test("includes only the selected machine identity adapter directory", () => {
         { path: "back-end/express/src/other-provider/guard.ts", type: "blob" },
         { path: "deployment/compose/compose.yaml", type: "blob" }
     ];
-    const chosen = {
+    const machineManifest = {
+        components: ["front-end", "back-end", "deployment"],
+        files: { exclude: [] },
+        authentication: {
+            machineIdentity: [
+                { id: "api-key", backendAdapters: { express: "back-end/express/src/machine-auth" } },
+                { id: "mtls", backendAdapters: { express: "back-end/express/src/other-provider" } }
+            ]
+        }
+    };
+    const baseSelection = {
         frontend: { id: "react", path: "front-end/react" },
-        backend: { id: "express", path: "back-end/express" },
+        backend: { id: "express", path: "back-end/express" }
+    };
+    assert.deepEqual(
+        selectTemplateFiles(machineTree, machineManifest, baseSelection).map(file => file.path),
+        [
+            "front-end/react/src/App.tsx",
+            "back-end/express/src/server.ts",
+            "deployment/compose/compose.yaml"
+        ]
+    );
+    const chosen = {
+        ...baseSelection,
         machineIdentity: {
             id: "api-key",
             backendAdapters: { express: "back-end/express/src/machine-auth" }
         }
     };
     assert.deepEqual(
-        selectTemplateFiles(machineTree, { components: ["front-end", "back-end", "deployment"], files: { exclude: [] } }, chosen)
-            .map(file => file.path),
+        selectTemplateFiles(machineTree, machineManifest, chosen).map(file => file.path),
         [
             "front-end/react/src/App.tsx",
             "back-end/express/src/server.ts",
