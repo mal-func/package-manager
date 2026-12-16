@@ -217,6 +217,9 @@ async function createProject() {
                 ? await promptForTechnologies(manifest, { frontend, backend })
                 : { frontend, backend };
             const selection = resolveTechnologySelection(manifest, requested);
+            const authenticationId = shouldPrompt ? await promptForAuthentication(manifest, { authentication: authenticationFlag }) : authenticationFlag;
+            const authentication = resolveAuthenticationSelection(manifest, authenticationId);
+            if (authentication) validateAuthenticationCompatibility(authentication, selection);
             const requestedTools = shouldPrompt
                 ? await promptForTooling(manifest, selection, { frontendLinter, backendLinter, prettier, ruffFormat })
                 : { frontendLinter, backendLinter, prettier, ruffFormat };
@@ -224,7 +227,8 @@ async function createProject() {
 
             console.log(`Template: ${manifest.name} (${ref}, ${snapshot.sha.slice(0, 7)})`);
             console.log(`Selected frontend: ${selection.frontend.id}`);
-            console.log(`Selected backend: ${selection.backend.id}`);\n            if (authentication) console.log(`Selected authentication: ${authentication.id}`);
+            console.log(`Selected backend: ${selection.backend.id}`);
+            if (authentication) console.log(`Selected authentication: ${authentication.id}`);
             console.log(`Frontend linter: ${tooling.frontendLinter || "not applicable"}`);
             console.log(`Backend linter: ${tooling.backendLinter || "not applicable"}`);
             if (tooling.prettier) console.log("Optional formatter: Prettier");
