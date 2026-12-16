@@ -103,6 +103,8 @@ export function selectTemplateFiles(tree, manifest, selection) {
             ? [selection.authentication.frontendAdapters[selection.frontend.id]] : []),
         ...(selection.authentication?.backendAdapters?.[selection.backend.id]
             ? [selection.authentication.backendAdapters[selection.backend.id]] : []),
+        ...(selection.machineIdentity?.backendAdapters?.[selection.backend.id]
+            ? [selection.machineIdentity.backendAdapters[selection.backend.id]] : []),
         ...(manifest.components ?? []).filter(
             component => component !== "front-end" && component !== "back-end"
         )
