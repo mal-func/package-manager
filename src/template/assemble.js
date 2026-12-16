@@ -29,6 +29,7 @@ export function writeProjectReadme(destination, manifest, selection, projectName
     const backendReadme = selection.backend.path + "/README.md";
     const frontend = selection.frontend.id;
     const backend = selection.backend.id;
+    const auth = selection.authentication;
     const composeDirectory = path.join(destination, "deployment", "compose");
 
     if (fs.existsSync(composeDirectory)) {
@@ -68,6 +69,7 @@ export function writeProjectReadme(destination, manifest, selection, projectName
         "## Selected stack",
         "- Frontend: **" + frontend + "** — " + selection.frontend.path + "/",
         "- Backend: **" + backend + "** — " + selection.backend.path + "/",
+        ...(auth ? ["- Authentication: **" + auth.id + "** — " + (auth.name || auth.id)] : []),
         "",
         "## Getting started",
         "- Frontend guide: [" + frontendReadme + "](" + frontendReadme + ")",
@@ -78,7 +80,9 @@ export function writeProjectReadme(destination, manifest, selection, projectName
         "## Local Docker startup",
         "The CLI creates deployment/compose/.env with the selected stack and build contexts. Keep those lines when adding the local secrets below.",
         "",
-        auth?.id === "none"\n            ? "1. Open deployment/compose/.env and add only the non-authentication values required by your deployment. No user-authentication secret is generated for this project."\n            : "1. Open deployment/compose/.env and add the required local values from deployment/env/production.env.example: PUBLIC_ORIGIN, DB_PASSWORD, DB_ROOT_PASSWORD, and JWT_ACCESS_SECRET. Do not replace the existing FRONTEND_BUILD_CONTEXT or BACKEND_BUILD_CONTEXT lines.",
+        auth?.id === "none"
+            ? "1. Open deployment/compose/.env and add only the non-authentication values required by your deployment. No user-authentication secret is generated for this project."
+            : "1. Open deployment/compose/.env and add the required local values from deployment/env/production.env.example: PUBLIC_ORIGIN, DB_PASSWORD, DB_ROOT_PASSWORD, and JWT_ACCESS_SECRET. Do not replace the existing FRONTEND_BUILD_CONTEXT or BACKEND_BUILD_CONTEXT lines.",
         "2. From the deployment/ directory, run the startup script for the selected backend:",
         "",
         "```bash",
