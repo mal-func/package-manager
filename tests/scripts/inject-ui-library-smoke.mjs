@@ -55,11 +55,11 @@ if (framework === "react") {
     const component = reactComponents[library];
     if (!component) throw new Error(`Unsupported React UI library: ${library}`);
     const componentPath = path.join(directory, "src", "LibrarySmoke.tsx");
-    fs.writeFileSync(componentPath, component + "\\n");
+    fs.writeFileSync(componentPath, component + "\n");
     const mainPath = path.join(directory, "src", "main.tsx");
     let main = fs.readFileSync(mainPath, "utf8");
     if (!main.includes('import LibrarySmoke from "./LibrarySmoke";')) {
-        main = main.replace('import App from "./app/App";', 'import App from "./app/App";\\nimport LibrarySmoke from "./LibrarySmoke";');
+        main = main.replace('import App from "./app/App";', 'import App from "./app/App";\nimport LibrarySmoke from "./LibrarySmoke";');
     }
     if (!main.includes("<LibrarySmoke />")) {
         main = main.replace("<App />", "<><App /><LibrarySmoke /></>");
@@ -69,12 +69,12 @@ if (framework === "react") {
 } else if (framework === "vue") {
     const component = vueComponents[library];
     if (!component) throw new Error(`Unsupported Vue UI library: ${library}`);
-    fs.writeFileSync(path.join(directory, "src", "LibrarySmoke.vue"), component + "\\n");
+    fs.writeFileSync(path.join(directory, "src", "LibrarySmoke.vue"), component + "\n");
     const appPath = path.join(directory, "src", "App.vue");
     let app = fs.readFileSync(appPath, "utf8");
     if (!app.includes("<LibrarySmoke />")) {
         app = app.replace("<RouterView />", "<RouterView /><LibrarySmoke />");
-        app = app.replace("<template>", '<script setup lang="ts">\\nimport LibrarySmoke from "./LibrarySmoke.vue";\\n</script>\\n<template>');
+        app = app.replace("<template>", '<script setup lang="ts">\nimport LibrarySmoke from "./LibrarySmoke.vue";\n</script>\n<template>');
     }
     if (!app.includes("<LibrarySmoke />")) throw new Error("Could not attach Vue library smoke component to App.vue.");
     fs.writeFileSync(appPath, app);
