@@ -117,3 +117,31 @@ test("prunes auth-profile paths while keeping the remaining selected stack", () 
         "back-end/express/src/server.ts"
     ]);
 });
+
+test("includes only the selected machine identity adapter directory", () => {
+    const machineTree = [
+        { path: "front-end/react/src/App.tsx", type: "blob" },
+        { path: "back-end/express/src/server.ts", type: "blob" },
+        { path: "back-end/express/src/machine-auth/guard.ts", type: "blob" },
+        { path: "back-end/express/src/other-provider/guard.ts", type: "blob" },
+        { path: "deployment/compose/compose.yaml", type: "blob" }
+    ];
+    const chosen = {
+        frontend: { id: "react", path: "front-end/react" },
+        backend: { id: "express", path: "back-end/express" },
+        machineIdentity: {
+            id: "api-key",
+            backendAdapters: { express: "back-end/express/src/machine-auth" }
+        }
+    };
+    assert.deepEqual(
+        selectTemplateFiles(machineTree, { components: ["front-end", "back-end", "deployment"], files: { exclude: [] } }, chosen)
+            .map(file => file.path),
+        [
+            "front-end/react/src/App.tsx",
+            "back-end/express/src/server.ts",
+            "back-end/express/src/machine-auth/guard.ts",
+            "deployment/compose/compose.yaml"
+        ]
+    );
+});
