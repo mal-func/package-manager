@@ -38,7 +38,7 @@ import { ElButton, ElInput } from "element-plus";
     vuetify: `<script setup lang="ts">
 import { VBtn, VTextField } from "vuetify/components";
 </script>
-<template><section aria-label="UI library smoke test"><VBtn>Library button</VBtn><VTextField label="Library input" /></section></template>`,
+<template><section aria-label="UI library smoke test"><VBtn>Library button</VBtn><VTextField model-value="" label="Library input" /></section></template>`,
     quasar: `<script setup lang="ts">
 import { QBtn, QInput } from "quasar";
 </script>
@@ -95,7 +95,7 @@ try {
   assert.ok(response?.ok(), "Generated frontend preview should return a successful response.");
 
   const smokeRegion = page.getByRole("region", { name: "UI library smoke test" });
-  await smokeRegion.waitFor({ state: "visible", timeout: 15000 });
+  await smokeRegion.waitFor({ state: "visible", timeout: 15000 }).catch(async error => { console.error("Browser page title:", await page.title()); console.error("Browser page URL:", page.url()); console.error("Browser page text:", (await page.locator("body").innerText()).slice(0, 3000)); console.error("Browser page errors:", pageErrors); throw error; });
 
   const button = smokeRegion.getByRole("button", { name: "Library button" });
   await button.waitFor({ state: "visible", timeout: 15000 });
