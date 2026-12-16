@@ -94,6 +94,7 @@ test("uses the only available strategy non-interactively", async () => {
                 { id: "password-session", name: "Password/session", status: "available", default: true },
                 { id: "oidc", name: "OIDC", status: "planned" }
             ]
-        }, { });
+        }
+    }, {});
     assert.equal(result, "password-session");
 });
