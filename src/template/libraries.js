@@ -122,7 +122,7 @@ function writeJoiIntegration(backendDirectory) {
             'export function fromJoi<T>(schema: AnySchema) {',
             '  const safeParse = (input: unknown) => {',
             '    const { error, value } = schema.validate(input, { abortEarly: false, stripUnknown: true, convert: true });',
-            '    if (error) return { success: false as const, error: { issues: error.details.map((detail) => ({ message: detail.message })) } };',
+            '    if (error) return { success: false as const, error: { issues: error.details.map((detail) => ({ path: detail.path, message: detail.message })) } };',
             '    return { success: true as const, data: value as T };',
             '  };',
             '  return {',
