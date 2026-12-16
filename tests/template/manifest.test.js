@@ -28,3 +28,28 @@ test("rejects authentication generation paths containing a single backslash",()=
 test("rejects authentication adapters for undeclared technologies",()=>{const v=structuredClone(valid);v.authentication.options[0].frontendAdapters={angular:"front-end/angular/src/auth"};assert.throws(()=>validateManifest(v),/references unknown technology/);});
 test("rejects authentication adapter paths outside their technology root",()=>{const v=structuredClone(valid);v.authentication.options[0].backendAdapters.express="back-end/fastapi/app";assert.throws(()=>validateManifest(v),/unsafe adapter path/);});
 test("rejects traversal in machine identity adapter paths",()=>{const v=structuredClone(valid);v.authentication.machineIdentity[0]={id:"api-key",status:"available",backendAdapters:{express:"back-end/express/../../outside"}};assert.throws(()=>validateManifest(v),/unsafe adapter path/);});
+
+test("validates machine identity generation exclusions and replacements", () => {
+ const v=structuredClone(valid);
+ v.authentication.machineIdentity[0] = {
+  id:"api-key",status:"planned",
+  generation:{excludePaths:["back-end/express/src/machine-auth"]}
+ };
+ assert.equal(validateManifest(v),v);
+});
+test("rejects traversal in machine identity generation exclusions", () => {
+ const v=structuredClone(valid);
+ v.authentication.machineIdentity[0] = {
+  id:"api-key",status:"planned",
+  generation:{excludePaths:["back-end/express/../../outside"]}
+ };
+ assert.throws(()=>validateManifest(v),/Machine identity exclusions/);
+});
+test("rejects invalid machine identity replacement paths", () => {
+ const v=structuredClone(valid);
+ v.authentication.machineIdentity[0] = {
+  id:"api-key",status:"planned",
+  generation:{replacements:{"../outside.ts":"unsafe"}}
+ };
+ assert.throws(()=>validateManifest(v),/Machine identity replacement/);
+});
