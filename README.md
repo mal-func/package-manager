@@ -18,7 +18,7 @@ Use the npm initializer:
 npm create cdis@latest
 ~~~
 
-It prompts for a project name, frontend, backend and optional developer-tooling choices. You can also provide the project name and stack directly:
+It prompts for a project name, frontend, backend, developer-tooling choices and applicable optional library choices. React and Vue offer selectable UI libraries; Express offers Zod or Joi validation, while FastAPI uses native Pydantic validation. You can also provide the project name and stack directly:
 
 ~~~bash
 npm create cdis@latest -- portal --frontend react --backend express
