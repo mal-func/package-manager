@@ -94,11 +94,14 @@ try {
   const response = await page.goto("http://127.0.0.1:4173", { waitUntil: "domcontentloaded" });
   assert.ok(response?.ok(), "Generated frontend preview should return a successful response.");
 
-  const button = page.getByRole("button", { name: "Library button" });
+  const smokeRegion = page.getByRole("region", { name: "UI library smoke test" });
+  await smokeRegion.waitFor({ state: "visible", timeout: 15000 });
+
+  const button = smokeRegion.getByRole("button", { name: "Library button" });
   await button.waitFor({ state: "visible", timeout: 15000 });
   await button.click();
 
-  const input = page.getByRole("textbox", { name: "Library input" });
+  const input = smokeRegion.locator("input").first();
   await input.waitFor({ state: "visible", timeout: 15000 });
   await input.fill("CDIS UI smoke test");
   assert.equal(await input.inputValue(), "CDIS UI smoke test");
