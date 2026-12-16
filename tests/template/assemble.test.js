@@ -124,3 +124,21 @@ test("writes selected stack deployment defaults for all four combinations", () =
         fs.rmSync(root, { recursive: true, force: true });
     }
 });
+
+test("records selected optional libraries in the generated project README", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "cdis-library-readme-"));
+    try {
+        fs.mkdirSync(path.join(root, "deployment", "compose"), { recursive: true });
+        fs.mkdirSync(path.join(root, "deployment", "env"), { recursive: true });
+        fs.writeFileSync(path.join(root, "deployment", "env", "production.env.example"), "PUBLIC_ORIGIN=http://localhost\\n");
+        writeProjectReadme(root, { name: "test-template", schemaVersion: "1.0" }, {
+            frontend: { id: "react", path: "front-end/react" },
+            backend: { id: "express", path: "back-end/express" }
+        }, "library-project", { frontendUi: "mui", backendValidation: "joi" });
+        const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
+        assert.match(readme, /Frontend UI library: \\*\\*mui\\*\\*/);
+        assert.match(readme, /Backend validation: \\*\\*joi\\*\\*/);
+    } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+    }
+});
