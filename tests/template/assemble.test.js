@@ -136,8 +136,8 @@ test("records selected optional libraries in the generated project README", () =
             backend: { id: "express", path: "back-end/express" }
         }, "library-project", { frontendUi: "mui", backendValidation: "joi" });
         const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
-        assert.match(readme, /Frontend UI library: \\*\\*mui\\*\\*/);
-        assert.match(readme, /Backend validation: \\*\\*joi\\*\\*/);
+        assert.match(readme, /Frontend UI library: \*\*mui\*\*/);
+        assert.match(readme, /Backend validation: \*\*joi\*\*/);
     } finally {
         fs.rmSync(root, { recursive: true, force: true });
     }
