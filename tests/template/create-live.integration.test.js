@@ -42,7 +42,8 @@ test("cdis create generates projects for all four supported frontend/backend com
                     cwd: workingDirectory,
                     encoding: "utf8",
                     timeout: 240000,
-                    maxBuffer: 10 * 1024 * 1024
+                    maxBuffer: 10 * 1024 * 1024,
+                    env: { ...process.env, CDIS_TEMPLATE_BRANCH: "feat/auth-provider-selection" }
                 }
             );
 
