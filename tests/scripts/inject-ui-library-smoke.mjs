@@ -81,3 +81,30 @@ if (framework === "react") {
 } else {
     throw new Error(`Unsupported frontend framework: ${framework}`);
 }
+
+const browserSmoke = `import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage();
+const pageErrors = [];
+page.on("pageerror", error => pageErrors.push(error.message));
+
+try {
+  const response = await page.goto("http://127.0.0.1:4173", { waitUntil: "domcontentloaded" });
+  assert.ok(response?.ok(), "Generated frontend preview should return a successful response.");
+
+  const button = page.getByRole("button", { name: "Library button" });
+  await button.waitFor({ state: "visible", timeout: 15000 });
+  await button.click();
+
+  const input = page.getByRole("textbox", { name: "Library input" });
+  await input.waitFor({ state: "visible", timeout: 15000 });
+  await input.fill("CDIS UI smoke test");
+  assert.equal(await input.inputValue(), "CDIS UI smoke test");
+  assert.deepEqual(pageErrors, [], "Library smoke page should not throw browser runtime errors.");
+} finally {
+  await browser.close();
+}
+`;
+fs.writeFileSync(path.join(directory, "library-smoke.e2e.mjs"), browserSmoke);
