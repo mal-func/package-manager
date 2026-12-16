@@ -81,9 +81,10 @@ test("prompts only for authentication strategies marked available", async () => 
     });
     assert.equal(selected, "none");
     assert.equal(choices.length, 1);
-    assert.match(output.read().toString(), /Password\/session/);
-    assert.match(output.read()?.toString() || "", /No auth/);
-    assert.doesNotMatch(output.read()?.toString() || "", /OIDC/);
+    const rendered = output.read().toString();
+    assert.match(rendered, /Password\\/session/);
+    assert.match(rendered, /No auth/);
+    assert.doesNotMatch(rendered, /OIDC/);
 });
 
 test("uses the only available strategy non-interactively", async () => {
