@@ -40,7 +40,7 @@ function writePackage(file, value) {
 
 function regenerateLockfile(directory) {
     const executable = process.platform === "win32" ? "npx.cmd" : "npx";
-    const result = spawnSync(executable, ["--yes", "npm@11.6.0", "install", "--package-lock-only", "--ignore-scripts", "--no-audit", "--no-fund"], {
+    const result = spawnSync(executable, ["--yes", "--package=npm@11.6.0", "--", "npm", "install", "--package-lock-only", "--ignore-scripts", "--no-audit", "--no-fund"], {
         cwd: directory, encoding: "utf8", windowsHide: true, shell: process.platform === "win32",
         timeout: 300000, maxBuffer: 10 * 1024 * 1024,
         env: { ...process.env, npm_config_update_notifier: "false" }
