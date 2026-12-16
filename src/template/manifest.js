@@ -128,12 +128,34 @@ function validateAuth(auth, frontendIds, backendIds) {
             if (option.status === "available") {
                 validateAdapterMap(option.backendAdapters, `Machine identity backendAdapters for '${option.id}'`, backendIds, "back-end/");
             }
-            if (option.backendAdapters !== undefined) {
-                for (const [backendId, adapterPath] of Object.entries(option.backendAdapters)) {
-                    if (typeof adapterPath !== "string" || !adapterPath.trim() ||
-                        adapterPath.startsWith("/") || adapterPath.includes("\\") ||
-                        adapterPath.split("/").some(segment => !segment || segment === "." || segment === "..")) {
-                        throw new Error(`Machine identity option '${option.id}' has an unsafe backend adapter path for '${backendId}'.`);
+            if (option.backendAdapters !== undefined && Object.keys(option.backendAdapters).length > 0) {
+                validateAdapterMap(
+                    option.backendAdapters,
+                    `Machine identity backendAdapters for '${option.id}'`,
+                    backendIds,
+                    "back-end/"
+                );
+            }
+            if (option.generation !== undefined) {
+                const generation = option.generation;
+                if (!generation || typeof generation !== "object" || Array.isArray(generation)) {
+                    throw new Error(`Machine identity generation config for '${option.id}' must be an object.`);
+                }
+                if (generation.excludePaths !== undefined &&
+                    (!Array.isArray(generation.excludePaths) || generation.excludePaths.some(item =>
+                        typeof item !== "string" || !item.trim() || item.startsWith("/") || item.includes("\\") ||
+                        item.split("/").some(segment => !segment || segment === "." || segment === "..")))) {
+                    throw new Error(`Machine identity exclusions for '${option.id}' must be safe relative paths.`);
+                }
+                if (generation.replacements !== undefined) {
+                    if (!generation.replacements || typeof generation.replacements !== "object" || Array.isArray(generation.replacements)) {
+                        throw new Error(`Machine identity replacements for '${option.id}' must be an object.`);
+                    }
+                    for (const [filePath, content] of Object.entries(generation.replacements)) {
+                        if (typeof content !== "string" || filePath.startsWith("/") || filePath.includes("\\") ||
+                            filePath.split("/").some(segment => !segment || segment === "." || segment === "..")) {
+                            throw new Error(`Machine identity replacement for '${option.id}' has an invalid path or content.`);
+                        }
                     }
                 }
             }
