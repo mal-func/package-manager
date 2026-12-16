@@ -32,9 +32,11 @@ import InputText from "primevue/inputtext";
 </script>
 <template><section aria-label="UI library smoke test"><Button label="Library button" /><InputText aria-label="Library input" /></section></template>`,
     "element-plus": `<script setup lang="ts">
+import { ref } from "vue";
 import { ElButton, ElInput } from "element-plus";
+const inputValue = ref("");
 </script>
-<template><section aria-label="UI library smoke test"><ElButton>Library button</ElButton><ElInput model-value="" aria-label="Library input" /></section></template>`,
+<template><section aria-label="UI library smoke test"><ElButton>Library button</ElButton><ElInput v-model="inputValue" aria-label="Library input" /></section></template>`,
     vuetify: `<script setup lang="ts">
 import { VBtn, VTextField } from "vuetify/components";
 </script>
