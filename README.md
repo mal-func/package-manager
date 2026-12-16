@@ -2,7 +2,7 @@
 
 CDIS Template is the project generator and template manager for the canonical [CDIS engineering template](https://github.com/mal-func/cdis-template-edit). It downloads the selected frontend and backend implementations, shared project components and generated-project CI workflow.
 
-The current template offers React or Vue frontends and Express or FastAPI backends. React + Express are the defaults; the template manifest declares all four combinations.
+The current template offers React or Vue frontends and Express or FastAPI backends. React + Express are the defaults; the template manifest declares all four combinations. The authentication-selection work is being developed across matching feature branches in this repository and the template repository; use `--branch feat/auth-provider-selection` to test the matching template branch until both changes are merged.
 
 ## Requirements
 
@@ -21,7 +21,7 @@ npm create cdis@latest
 It prompts for a project name, frontend, backend, authentication strategy (where declared) and optional developer-tooling choices. You can also provide the project name and stack directly:
 
 ~~~bash
-npm create cdis@latest -- portal --frontend react --backend express --auth password-session
+node bin/cdis.js create portal --frontend react --backend express --auth password-session --branch feat/auth-provider-selection
 npm create cdis@latest -- portal --frontend vue --backend express
 npm create cdis@latest -- portal --frontend react --backend fastapi
 npm create cdis@latest -- portal --frontend vue --backend fastapi
