@@ -53,7 +53,8 @@ Commands:
 
 Create options:
   --frontend <id>             Select a frontend (default comes from the manifest)
-  --backend <id>              Select a backend (default comes from the manifest)\n  --auth <id>                 Select an implemented authentication strategy
+  --backend <id>              Select a backend (default comes from the manifest)
+  --auth <id>                 Select an implemented authentication strategy
   --frontend-linter <id>      Select frontend linter when alternatives exist
   --backend-linter <id>       Select backend linter when alternatives exist
   --prettier                  Add optional Prettier formatting
