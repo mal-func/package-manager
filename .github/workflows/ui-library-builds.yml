@@ -86,6 +86,11 @@ jobs:
             if curl -fsS http://127.0.0.1:4173 >/dev/null; then break; fi
             sleep 2
           done
+          if ! curl -fsS http://127.0.0.1:4173 >/dev/null; then
+            echo "Vite preview failed to start; preview log follows:"
+            cat /tmp/cdis-vite-preview.log
+            exit 1
+          fi
           node library-smoke.e2e.mjs
 
   generated-express-validation:
