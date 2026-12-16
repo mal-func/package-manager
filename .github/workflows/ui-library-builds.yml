@@ -88,11 +88,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CDIS_TEMPLATE_REPOSITORY: mal-func/cdis-template-edit
         run: |
-          node bin/cdis.js create validation-smoke \\
-            --branch feat/selectable-frontend-backend-libraries \\
-            --frontend react \\
-            --backend express \\
-            --backend-validation ${{ matrix.validation }} \\
+          node bin/cdis.js create validation-smoke \
+            --branch feat/selectable-frontend-backend-libraries \
+            --frontend react \
+            --backend express \
+            --backend-validation ${{ matrix.validation }} \
             --no-interactive
       - name: Install generated backend dependencies
         working-directory: validation-smoke/back-end/express
