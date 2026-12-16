@@ -205,6 +205,12 @@ The GitHub Actions workflow also runs live GitHub integration tests:
 
 These live tests run in CI against the configured public template repository. A local **npm test** does not enable those live-test flags.
 
+The generated-library workflow also:
+- Generates and builds all nine optional React/Vue UI library configurations with real library components imported into the generated app, then uses Playwright to check that the components render and accept input.
+- Generates Express projects with both Zod and Joi, then installs dependencies, runs lint, type-checks the backend and executes its unit tests.
+- Packs the core CLI and npm initializer and exercises the initializer-to-CLI-to-template path with the selected MUI and Joi options.
+
+
 ## Legacy template snapshot
 
 The **test/** directory contains an older, monolithic React + Express template snapshot with a legacy manifest shape. Its README files describe that snapshot only. It is not the canonical modular template source used by default; new project generation uses **mal-func/cdis-template-edit** unless the template source is explicitly overridden.
