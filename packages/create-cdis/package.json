@@ -15,7 +15,7 @@
     "npm": ">=10.0.0"
   },
   "dependencies": {
-    "cdis-template": "^1.1.0"
+    "cdis-template": "1.1.0"
   },
   "keywords": [
     "cdis",
