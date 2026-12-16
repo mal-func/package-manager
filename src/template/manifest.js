@@ -59,8 +59,6 @@ function validateAuth(auth) {
     const options = auth.options;
     const ids = validateCatalogue(options, "authentication.options");
     if (!ids.has(selection.default)) throw new Error("Authentication default must reference a declared option.");
-    const selected = options.find(option => option.id === selection.default);
-    if (selected.status !== "available") throw new Error("Authentication default must be an available option.");
     for (const option of options) {
         if (!AUTH_STATUSES.has(option.status)) throw new Error(`Authentication option '${option.id}' must have status available, planned, or deprecated.`);
         if (option.status === "available" && option.id !== "none") {
@@ -99,6 +97,8 @@ function validateAuth(auth) {
             }
         }
     }
+    const selected = options.find(option => option.id === selection.default);
+    if (selected.status !== "available") throw new Error("Authentication default must be an available option.");
     if (auth.machineIdentity !== undefined) validateCatalogue(auth.machineIdentity, "authentication.machineIdentity");
 }
 
