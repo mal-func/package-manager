@@ -90,6 +90,7 @@ test("cdis create generates projects for all four supported frontend/backend com
             assert.match(generatedReadme, new RegExp(`Backend: \\*\\*${backend}\\*\\*`));
 
             assert.ok(generatedReadme.includes("- Authentication: **password-session**"));
+            assert.ok(generatedReadme.includes("- Machine identity: **none selected**"));
 
             const frontendAuthDirectory = path.join(projectDirectory, `front-end/${frontend}/src/auth`);
             assert.equal(fs.existsSync(frontendAuthDirectory), true,
@@ -189,6 +190,40 @@ test("generated Biome + Prettier projects retain lockfiles that install with npm
                 `npm ci failed in ${directory}:\n${install.stdout}\n${install.stderr}`
             );
         }
+    } finally {
+        fs.rmSync(workingDirectory, { recursive: true, force: true });
+    }
+});
+
+
+test("cdis create refuses a machine identity provider that is still planned", {
+    skip: process.env.CDIS_FULL_LIVE_TESTS !== "1",
+    timeout: 240000
+}, () => {
+    const projectName = "generated-planned-machine-auth";
+    const workingDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "cdis-machine-auth-"));
+    const projectDirectory = path.join(workingDirectory, projectName);
+    try {
+        const result = spawnSync(
+            process.execPath,
+            [
+                cliPath, "create", projectName,
+                "--frontend", "react",
+                "--backend", "express",
+                "--auth", "password-session",
+                "--machine-auth", "api-key"
+            ],
+            {
+                cwd: workingDirectory,
+                encoding: "utf8",
+                timeout: 120000,
+                maxBuffer: 10 * 1024 * 1024,
+                env: { ...process.env, CDIS_TEMPLATE_BRANCH: "feat/auth-provider-selection" }
+            }
+        );
+        assert.notEqual(result.status, 0);
+        assert.match(result.stderr + result.stdout, /Machine identity strategy 'api-key' is not implemented yet/);
+        assert.equal(fs.existsSync(projectDirectory), false);
     } finally {
         fs.rmSync(workingDirectory, { recursive: true, force: true });
     }
