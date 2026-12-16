@@ -1,4 +1,4 @@
-# CDIS Template
+# CDIS Template Manager
 
 CDIS Template is the project generator and template manager for the canonical [CDIS engineering template](https://github.com/mal-func/cdis-template-edit). It downloads the selected frontend and backend implementations, shared project components and generated-project CI workflow.
 
