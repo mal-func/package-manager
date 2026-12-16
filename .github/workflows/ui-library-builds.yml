@@ -72,9 +72,8 @@ jobs:
           npm ci
           npm run build
       - name: Install Playwright and Chromium for browser smoke testing
-        working-directory: ui-library-smoke/front-end/${{ matrix.frontend }}
         run: |
-          npm install --no-save --package-lock=false playwright
+          npm install --no-save playwright
           npx playwright install --with-deps chromium
 
       - name: Verify generated library components render and accept input
