@@ -64,3 +64,42 @@ jobs:
         run: |
           npm ci
           npm run build
+
+  generated-express-validation:
+    name: Express validation / ${{ matrix.validation }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        validation: [zod, joi]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22.13.1
+          cache: npm
+      - name: Install CLI dependencies
+        run: npm ci
+      - name: Generate Express project with selected validator
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CDIS_TEMPLATE_REPOSITORY: mal-func/cdis-template-edit
+        run: |
+          node bin/cdis.js create validation-smoke \\
+            --branch feat/selectable-frontend-backend-libraries \\
+            --frontend react \\
+            --backend express \\
+            --backend-validation ${{ matrix.validation }} \\
+            --no-interactive
+      - name: Install generated backend dependencies
+        working-directory: validation-smoke/back-end/express
+        run: npm ci
+      - name: Generate Prisma client
+        working-directory: validation-smoke/back-end/express
+        run: npx prisma generate
+      - name: Type-check generated backend
+        working-directory: validation-smoke/back-end/express
+        run: npm run build
+      - name: Run generated backend unit tests
+        working-directory: validation-smoke/back-end/express
+        run: npm test
