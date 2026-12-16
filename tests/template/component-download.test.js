@@ -165,3 +165,68 @@ test("includes only the selected machine identity adapter directory", () => {
         ]
     );
 });
+
+
+test("applies machine identity profile exclusions independently from human auth", () => {
+    const machineTree = [
+        { path: "front-end/react/src/App.tsx", type: "blob" },
+        { path: "back-end/express/src/machine-auth/guard.ts", type: "blob" },
+        { path: "back-end/express/src/machine-auth/dev-fixture.ts", type: "blob" },
+        { path: "back-end/express/src/server.ts", type: "blob" }
+    ];
+    const chosen = {
+        frontend: { id: "react", path: "front-end/react" },
+        backend: { id: "express", path: "back-end/express" },
+        machineIdentity: {
+            id: "api-key",
+            backendAdapters: { express: "back-end/express/src/machine-auth" },
+            generation: { excludePaths: ["back-end/express/src/machine-auth/dev-fixture.ts"] }
+        }
+    };
+    assert.deepEqual(
+        selectTemplateFiles(machineTree, { components: ["front-end", "back-end"], files: { exclude: [] } }, chosen)
+            .map(file => file.path),
+        [
+            "front-end/react/src/App.tsx",
+            "back-end/express/src/machine-auth/guard.ts",
+            "back-end/express/src/server.ts"
+        ]
+    );
+});
+
+test("applies machine identity replacements only to selected files", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "cdis-machine-replacement-"));
+    const replacementTree = [
+        { path: "front-end/react/src/App.tsx", type: "blob" },
+        { path: "back-end/express/src/server.ts", type: "blob" },
+        { path: "back-end/express/src/machine-auth/config.ts", type: "blob" }
+    ];
+    const chosen = {
+        frontend: { id: "react", path: "front-end/react" },
+        backend: { id: "express", path: "back-end/express" },
+        machineIdentity: {
+            id: "api-key",
+            backendAdapters: { express: "back-end/express/src/machine-auth" },
+            generation: {
+                replacements: {
+                    "back-end/express/src/machine-auth/config.ts": "export const enabled = true;\\n"
+                }
+            }
+        }
+    };
+    try {
+        await downloadSelectedComponents(
+            root,
+            { sha: "abc123", tree: replacementTree },
+            { components: ["front-end", "back-end"], files: { exclude: [] } },
+            chosen,
+            { request: async () => ({ data: Buffer.from("template") }) }
+        );
+        assert.equal(
+            fs.readFileSync(path.join(root, "back-end/express/src/machine-auth/config.ts"), "utf8"),
+            "export const enabled = true;\\n"
+        );
+    } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+    }
+});
