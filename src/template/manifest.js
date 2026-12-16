@@ -75,6 +75,30 @@ function validateAuth(auth) {
             }
         }
     }
+    for (const option of options) {
+        const generation = option.generation;
+        if (generation === undefined) continue;
+        if (!generation || typeof generation !== "object" || Array.isArray(generation)) {
+            throw new Error(`Authentication generation config for '${option.id}' must be an object.`);
+        }
+        if (generation.excludePaths !== undefined &&
+            (!Array.isArray(generation.excludePaths) || generation.excludePaths.some(item =>
+                typeof item !== "string" || !item.trim() || item.startsWith("/") || item.includes("\\\\") ||
+                item.split("/").some(segment => !segment || segment === "." || segment === "..")))) {
+            throw new Error(`Authentication generation exclusions for '${option.id}' must be safe relative paths.`);
+        }
+        if (generation.replacements !== undefined) {
+            if (!generation.replacements || typeof generation.replacements !== "object" || Array.isArray(generation.replacements)) {
+                throw new Error(`Authentication generation replacements for '${option.id}' must be an object.`);
+            }
+            for (const [filePath, content] of Object.entries(generation.replacements)) {
+                if (typeof content !== "string" || filePath.startsWith("/") || filePath.includes("\\\\") ||
+                    filePath.split("/").some(segment => !segment || segment === "." || segment === "..")) {
+                    throw new Error(`Authentication replacement for '${option.id}' has an invalid path or content.`);
+                }
+            }
+        }
+    }
     if (auth.machineIdentity !== undefined) validateCatalogue(auth.machineIdentity, "authentication.machineIdentity");
 }
 
