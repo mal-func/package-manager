@@ -68,6 +68,28 @@ function validateAdapterMap(adapterMap, label, validIds, pathPrefix) {
     }
 }
 
+function validateTextReplacements(generation, label) {
+    if (generation.textReplacements === undefined) return;
+    const edits = generation.textReplacements;
+    if (!edits || typeof edits !== "object" || Array.isArray(edits)) {
+        throw new Error(`${label} textReplacements must be an object.`);
+    }
+    for (const [filePath, replacements] of Object.entries(edits)) {
+        if (filePath.startsWith("/") || filePath.includes("\\\\") ||
+            filePath.split("/").some(segment => !segment || segment === "." || segment === "..") ||
+            !Array.isArray(replacements) || replacements.length === 0) {
+            throw new Error(`${label} has invalid text replacement configuration.`);
+        }
+        for (const replacement of replacements) {
+            if (!replacement || typeof replacement !== "object" || Array.isArray(replacement) ||
+                typeof replacement.find !== "string" || !replacement.find ||
+                typeof replacement.replace !== "string") {
+                throw new Error(`${label} has an invalid text replacement for '${filePath}'.`);
+            }
+        }
+    }
+}
+
 function validateAuth(auth, frontendIds, backendIds) {
     if (!auth || typeof auth !== "object" || Array.isArray(auth)) throw new Error("Manifest 'authentication' must be an object.");
     const selection = auth.selection;
@@ -117,7 +139,8 @@ function validateAuth(auth, frontendIds, backendIds) {
             }
         }
     }
-    const selected = options.find(option => option.id === selection.default);
+    const selected = options.find(option => option.id === selection.default);        validateTextReplacements(generation, `Authentication generation for '${option.id}'`);
+;
     if (selected.status !== "available") throw new Error("Authentication default must be an available option.");
     if (auth.machineIdentity !== undefined) {
         validateCatalogue(auth.machineIdentity, "authentication.machineIdentity");
@@ -161,7 +184,8 @@ function validateAuth(auth, frontendIds, backendIds) {
             }
         }
     }
-    if (auth.machineIdentityDefaults !== undefined) {
+    if (auth.machineIdentityDefaults !== undefined) {                validateTextReplacements(generation, `Machine identity generation for '${option.id}'`);
+{
         const generation = auth.machineIdentityDefaults.generation;
         if (!generation || typeof generation !== "object" || Array.isArray(generation)) {
             throw new Error("Manifest 'authentication.machineIdentityDefaults.generation' must be an object.");
@@ -186,7 +210,8 @@ function validateAuth(auth, frontendIds, backendIds) {
     }
 }
 
-export function validateManifest(manifest) {
+export function validateManifest        validateTextReplacements(generation, "Default machine identity generation");
+t(manifest) {
     if (!manifest || typeof manifest !== "object" || Array.isArray(manifest) || !manifest.name || !manifest.schemaVersion) throw new Error("Invalid template manifest.");
     if (manifest.components !== undefined && (!Array.isArray(manifest.components) || manifest.components.some(component => typeof component !== "string" || !component.trim()))) throw new Error("Manifest 'components' must be an array of non-empty paths.");
     const safeRelativePath = value => typeof value === "string" && value.trim() !== "" && !value.startsWith("/") && !value.includes("\\") && value.split("/").every(segment => segment && segment !== "." && segment !== "..");
