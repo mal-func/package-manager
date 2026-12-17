@@ -99,3 +99,37 @@ test("uses the only available strategy non-interactively", async () => {
     }, {});
     assert.equal(result, "password-session");
 });
+
+
+test("uses the manifest default without prompting when it is the only available provider", async () => {
+    const output = new PassThrough();
+    let prompted = false;
+    const result = await promptForAuthentication({
+        authentication: {
+            selection: { required: true, default: "password-session" },
+            options: [{ id: "password-session", status: "available" }]
+        }
+    }, {
+        output,
+        askQuestion: async () => { prompted = true; return "1"; }
+    });
+    assert.equal(result, "password-session");
+    assert.equal(prompted, false);
+});
+
+test("pressing Enter selects the manifest default when multiple providers are available", async () => {
+    const output = new PassThrough();
+    const result = await promptForAuthentication({
+        authentication: {
+            selection: { required: true, default: "oidc", prompt: "Choose sign-in" },
+            options: [
+                { id: "password-session", name: "Password", status: "available" },
+                { id: "oidc", name: "OIDC", status: "available" }
+            ]
+        }
+    }, {
+        output,
+        askQuestion: async () => ""
+    });
+    assert.equal(result, "oidc");
+});
