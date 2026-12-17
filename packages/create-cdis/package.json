@@ -1,6 +1,6 @@
 {
   "name": "create-cdis",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Interactive npm initializer for CDIS projects",
   "type": "module",
   "bin": {
@@ -15,7 +15,7 @@
     "npm": ">=10.0.0"
   },
   "dependencies": {
-    "cdis-template": "1.1.0"
+    "cdis-template": "1.1.1"
   },
   "keywords": [
     "cdis",
