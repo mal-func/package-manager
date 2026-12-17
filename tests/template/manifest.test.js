@@ -53,3 +53,25 @@ test("rejects invalid machine identity replacement paths", () => {
  };
  assert.throws(()=>validateManifest(v),/Machine identity replacement/);
 });
+
+
+test("accepts safe default machine identity exclusions and replacements", () => {
+ const v=structuredClone(valid);
+ v.authentication.machineIdentityDefaults = {
+  generation:{
+   excludePaths:["back-end/express/src/routes/machineApiKey.routes.ts"],
+   replacements:{"back-end/express/src/routes/index.ts":"export const apiV1Router = Router();"}
+  }
+ };
+ assert.equal(validateManifest(v),v);
+});
+test("rejects traversal in default machine identity exclusions", () => {
+ const v=structuredClone(valid);
+ v.authentication.machineIdentityDefaults = {generation:{excludePaths:["back-end/express/../../outside"]}};
+ assert.throws(()=>validateManifest(v),/Default machine identity exclusions/);
+});
+test("rejects traversal in default machine identity replacement paths", () => {
+ const v=structuredClone(valid);
+ v.authentication.machineIdentityDefaults = {generation:{replacements:{"../outside.ts":"unsafe"}}};
+ assert.throws(()=>validateManifest(v),/Default machine identity replacement/);
+});
