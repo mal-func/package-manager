@@ -302,3 +302,36 @@ test("default project profile applies machine auth route unmount replacements", 
         fs.rmSync(root, { recursive: true, force: true });
     }
 });
+
+test("rejects a missing replacement target inside the selected backend", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "cdis-missing-selected-replacement-"));
+    try {
+        await assert.rejects(
+            downloadSelectedComponents(
+                root,
+                { sha: "abc123", tree: [{ path: "front-end/react/src/App.tsx", type: "blob" }] },
+                {
+                    components: ["front-end", "back-end"],
+                    files: { exclude: [] },
+                    authentication: {
+                        machineIdentityDefaults: {
+                            generation: {
+                                replacements: {
+                                    "back-end/express/src/routes/index.ts": "export {};"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    frontend: { id: "react", path: "front-end/react" },
+                    backend: { id: "express", path: "back-end/express" }
+                },
+                { request: async () => ({ data: Buffer.from("template") }) }
+            ),
+            /replacement target was not selected/
+        );
+    } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+    }
+});
