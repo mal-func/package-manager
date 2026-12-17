@@ -75,3 +75,30 @@ test("rejects traversal in default machine identity replacement paths", () => {
  v.authentication.machineIdentityDefaults = {generation:{replacements:{"../outside.ts":"unsafe"}}};
  assert.throws(()=>validateManifest(v),/Default machine identity replacement/);
 });
+
+test("accepts safe manifest text transformations", () => {
+ const v=structuredClone(valid);
+ v.authentication.machineIdentityDefaults = {
+  generation:{textReplacements:{
+   "back-end/express/prisma/schema.prisma":[{find:"model MachineApiKey {}",replace:""}]
+  }}
+ };
+ assert.equal(validateManifest(v),v);
+});
+test("rejects unsafe paths and malformed manifest text transformations", () => {
+ const v=structuredClone(valid);
+ v.authentication.machineIdentityDefaults = {
+  generation:{textReplacements:{"../schema.prisma":[{find:"unsafe",replace:""}]}}
+ };
+ assert.throws(()=>validateManifest(v),/invalid text replacement configuration/);
+ const malformed=structuredClone(valid);
+ malformed.authentication.machineIdentityDefaults = {
+  generation:{textReplacements:{"back-end/express/schema.prisma":[{find:"",replace:""}]}}
+ };
+ assert.throws(()=>validateManifest(malformed),/invalid text replacement/);
+ const backslash=structuredClone(valid);
+ backslash.authentication.machineIdentityDefaults = {
+  generation:{textReplacements:{"back-end\\express\\schema.prisma":[{find:"x",replace:""}]}}
+ };
+ assert.throws(()=>validateManifest(backslash),/invalid text replacement configuration/);
+});
