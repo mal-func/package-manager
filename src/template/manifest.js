@@ -136,11 +136,10 @@ function validateAuth(auth, frontendIds, backendIds) {
                     filePath.split("/").some(segment => !segment || segment === "." || segment === "..")) {
                     throw new Error(`Authentication replacement for '${option.id}' has an invalid path or content.`);
                 }
-            }
         }
+        validateTextReplacements(generation, `Authentication generation for '${option.id}'`);
     }
-    const selected = options.find(option => option.id === selection.default);        validateTextReplacements(generation, `Authentication generation for '${option.id}'`);
-;
+    const selected = options.find(option => option.id === selection.default);
     if (selected.status !== "available") throw new Error("Authentication default must be an available option.");
     if (auth.machineIdentity !== undefined) {
         validateCatalogue(auth.machineIdentity, "authentication.machineIdentity");
@@ -181,11 +180,11 @@ function validateAuth(auth, frontendIds, backendIds) {
                         }
                     }
                 }
+                validateTextReplacements(generation, `Machine identity generation for '${option.id}'`);
             }
         }
     }
-    if (auth.machineIdentityDefaults !== undefined) {                validateTextReplacements(generation, `Machine identity generation for '${option.id}'`);
-{
+    if (auth.machineIdentityDefaults !== undefined) {
         const generation = auth.machineIdentityDefaults.generation;
         if (!generation || typeof generation !== "object" || Array.isArray(generation)) {
             throw new Error("Manifest 'authentication.machineIdentityDefaults.generation' must be an object.");
@@ -207,6 +206,7 @@ function validateAuth(auth, frontendIds, backendIds) {
                 }
             }
         }
+        validateTextReplacements(generation, "Default machine identity generation");
     }
 }
 
