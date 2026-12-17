@@ -67,7 +67,12 @@ export async function promptForAuthentication(manifest, { authentication, input 
     const available = catalogue.options.filter(option => option.status === "available");
     if (!available.length) throw new Error("The template does not expose any implemented authentication strategies.");
     if (authentication !== undefined) return authentication;
-    // A single implemented provider is unambiguous: use the manifest default without\n    // opening an unnecessary prompt. When multiple providers exist, Enter still picks\n    // the configured default through askForOption below.\n    if (available.length === 1) return catalogue.selection.default;
+    // A single implemented provider is unambiguous: use the manifest default without\n    // opening an unnecessary prompt. When multiple providers exist, Enter still picks\n    // the configured default through askForOption below.\n    // In non-interactive runs (CI, scripts, redirected stdin), omission means
+    // the manifest default. Never hang waiting for an unavailable prompt.
+    // A single available provider is also unambiguous in interactive mode.
+    if (available.length === 1 || (!askQuestion && (!input.isTTY || !output.isTTY))) {
+        return catalogue.selection.default;
+    }
 
     let rl; const ask = askQuestion || (message => rl.question(message));
     if (!askQuestion) rl = createInterface({ input, output });
