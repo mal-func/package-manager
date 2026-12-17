@@ -17,7 +17,7 @@ import { resolveLibrarySelection, applyLibrarySelection } from "../src/template/
 import { promptForProjectName, promptForTechnologies, promptForTooling, promptForLibraries } from "../src/cli/prompts.js";
 import { assembleTemplate, writeProjectReadme } from "../src/template/assemble.js";
 
-const CLI_VERSION = "1.1.0";
+const CLI_VERSION = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 const DEFAULT_TEMPLATE_REF = DEFAULT_TEMPLATE_BRANCH;
 const DEFAULT_TEMPLATE_REF_TYPE = "heads";
 const args = process.argv.slice(2);
