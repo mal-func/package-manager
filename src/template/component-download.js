@@ -209,6 +209,9 @@ export async function downloadSelectedComponents(
 
     // Profile replacements are applied only after the selected files have
     // been downloaded. Paths are constrained to files in the project tree.
+    const defaultMachineGeneration = selection.machineIdentity
+        ? {}
+        : (manifest.authentication?.machineIdentityDefaults?.generation ?? {});
     const replacements = {
         ...(selection.authentication?.generation?.replacements ?? {}),
         ...(defaultMachineGeneration.replacements ?? {}),
