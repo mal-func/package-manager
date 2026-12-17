@@ -237,7 +237,7 @@ test("default project profile removes unselected machine auth routes and files",
         components: ["front-end", "back-end"],
         files: { exclude: [] },
         authentication: {
-            machineIdentity: [{ id: "api-key", backendAdapters: { express: "back-end/express/src" } }],
+            machineIdentity: [{ id: "api-key", backendAdapters: { express: "back-end/express/src/machine-auth" } }],
             machineIdentityDefaults: {
                 generation: {
                     excludePaths: ["back-end/express/src/routes/machineApiKey.routes.ts"]
@@ -248,7 +248,8 @@ test("default project profile removes unselected machine auth routes and files",
     const files = [
         { path: "front-end/react/src/App.tsx", type: "blob" },
         { path: "back-end/express/src/routes/index.ts", type: "blob" },
-        { path: "back-end/express/src/routes/machineApiKey.routes.ts", type: "blob" }
+        { path: "back-end/express/src/routes/machineApiKey.routes.ts", type: "blob" },
+        { path: "back-end/express/src/machine-auth/guard.ts", type: "blob" }
     ];
     assert.deepEqual(
         selectTemplateFiles(files, defaultManifest, {
