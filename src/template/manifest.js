@@ -136,6 +136,7 @@ function validateAuth(auth, frontendIds, backendIds) {
                     filePath.split("/").some(segment => !segment || segment === "." || segment === "..")) {
                     throw new Error(`Authentication replacement for '${option.id}' has an invalid path or content.`);
                 }
+            }
         }
         validateTextReplacements(generation, `Authentication generation for '${option.id}'`);
     }
