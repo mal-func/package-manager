@@ -67,7 +67,7 @@ export async function promptForAuthentication(manifest, { authentication, input 
     const available = catalogue.options.filter(option => option.status === "available");
     if (!available.length) throw new Error("The template does not expose any implemented authentication strategies.");
     if (authentication !== undefined) return authentication;
-    if (available.length === 1 && !askQuestion && (!process.stdin.isTTY || !process.stdout.isTTY)) return catalogue.selection.default;
+    // A single implemented provider is unambiguous: use the manifest default without\n    // opening an unnecessary prompt. When multiple providers exist, Enter still picks\n    // the configured default through askForOption below.\n    if (available.length === 1) return catalogue.selection.default;
 
     let rl; const ask = askQuestion || (message => rl.question(message));
     if (!askQuestion) rl = createInterface({ input, output });
