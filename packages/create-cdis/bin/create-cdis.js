@@ -1,6 +1,10 @@
 #!/usr/bin/env node
 
 import { spawn } from "node:child_process";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const coreCli = require.resolve("cdis-template/bin/cdis.js");
 
 const args = process.argv.slice(2);
 const commands = new Set(["create", "template", "help", "version"]);
@@ -15,9 +19,10 @@ const forwardedArgs = args.length === 0
         ? args
         : ["create", ...args];
 
-const child = spawn("cdis", forwardedArgs, {
-    stdio: "inherit",
-    shell: process.platform === "win32"
+// Resolve the CLI from this package's installed dependency instead of PATH.
+// This prevents an unrelated or older global "cdis" executable from running.
+const child = spawn(process.execPath, [coreCli, ...forwardedArgs], {
+    stdio: "inherit"
 });
 
 child.on("error", error => {
