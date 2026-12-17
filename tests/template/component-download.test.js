@@ -230,3 +230,69 @@ test("applies machine identity replacements only to selected files", async () =>
         fs.rmSync(root, { recursive: true, force: true });
     }
 });
+
+
+test("default project profile removes unselected machine auth routes and files", () => {
+    const defaultManifest = {
+        components: ["front-end", "back-end"],
+        files: { exclude: [] },
+        authentication: {
+            machineIdentity: [{ id: "api-key", backendAdapters: { express: "back-end/express/src" } }],
+            machineIdentityDefaults: {
+                generation: {
+                    excludePaths: ["back-end/express/src/routes/machineApiKey.routes.ts"]
+                }
+            }
+        }
+    };
+    const files = [
+        { path: "front-end/react/src/App.tsx", type: "blob" },
+        { path: "back-end/express/src/routes/index.ts", type: "blob" },
+        { path: "back-end/express/src/routes/machineApiKey.routes.ts", type: "blob" }
+    ];
+    assert.deepEqual(
+        selectTemplateFiles(files, defaultManifest, {
+            frontend: { id: "react", path: "front-end/react" },
+            backend: { id: "express", path: "back-end/express" }
+        }).map(file => file.path),
+        ["front-end/react/src/App.tsx", "back-end/express/src/routes/index.ts"]
+    );
+});
+
+test("default project profile applies machine auth route unmount replacements", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "cdis-default-machine-profile-"));
+    const files = [
+        { path: "front-end/react/src/App.tsx", type: "blob" },
+        { path: "back-end/express/src/routes/index.ts", type: "blob" }
+    ];
+    const replacement = 'import { Router } from "express";\\nexport const apiV1Router = Router();\\n';
+    const defaultManifest = {
+        components: ["front-end", "back-end"],
+        files: { exclude: [] },
+        authentication: {
+            machineIdentityDefaults: {
+                generation: {
+                    replacements: { "back-end/express/src/routes/index.ts": replacement }
+                }
+            }
+        }
+    };
+    try {
+        await downloadSelectedComponents(
+            root,
+            { sha: "abc123", tree: files },
+            defaultManifest,
+            {
+                frontend: { id: "react", path: "front-end/react" },
+                backend: { id: "express", path: "back-end/express" }
+            },
+            { request: async () => ({ data: Buffer.from("original template") }) }
+        );
+        assert.equal(
+            fs.readFileSync(path.join(root, "back-end/express/src/routes/index.ts"), "utf8"),
+            replacement
+        );
+    } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+    }
+});
