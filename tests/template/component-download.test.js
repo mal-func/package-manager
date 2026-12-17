@@ -383,8 +383,9 @@ test("applies text transformations to selected files and skips other backend ada
             "generator client {}\\n\\n"
         );
         assert.equal(
-            fs.readFileSync(path.join(root, "back-end/fastapi/app/models.py"), "utf8"),
-            "class MachineApiKey(Base):\\n"
+            fs.existsSync(path.join(root, "back-end/fastapi/app/models.py")),
+            false,
+            "unselected backend files must not be downloaded or transformed"
         );
     } finally {
         fs.rmSync(root, { recursive: true, force: true });
