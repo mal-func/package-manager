@@ -273,7 +273,12 @@ test("default project profile applies machine auth route unmount replacements", 
         authentication: {
             machineIdentityDefaults: {
                 generation: {
-                    replacements: { "back-end/express/src/routes/index.ts": replacement }
+                    replacements: {
+                        "back-end/express/src/routes/index.ts": replacement,
+                        // The FastAPI replacement is valid for another backend
+                        // selection and must not block this Express generation.
+                        "back-end/fastapi/app/main.py": "app = FastAPI()\\n"
+                    }
                 }
             }
         }
