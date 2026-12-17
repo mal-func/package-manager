@@ -133,3 +133,19 @@ test("pressing Enter selects the manifest default when multiple providers are av
     });
     assert.equal(result, "oidc");
 });
+
+
+test("uses the manifest authentication default for non-interactive multi-provider runs", async () => {
+    const input = new PassThrough();
+    const output = new PassThrough();
+    const selected = await promptForAuthentication({
+        authentication: {
+            selection: { required: true, default: "password-session" },
+            options: [
+                { id: "password-session", status: "available", default: true },
+                { id: "oidc", status: "available" }
+            ]
+        }
+    }, { input, output });
+    assert.equal(selected, "password-session");
+});
