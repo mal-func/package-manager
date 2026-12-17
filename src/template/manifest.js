@@ -75,7 +75,7 @@ function validateTextReplacements(generation, label) {
         throw new Error(`${label} textReplacements must be an object.`);
     }
     for (const [filePath, replacements] of Object.entries(edits)) {
-        if (filePath.startsWith("/") || filePath.includes("\\\\") ||
+        if (filePath.startsWith("/") || filePath.includes("\\") ||
             filePath.split("/").some(segment => !segment || segment === "." || segment === "..") ||
             !Array.isArray(replacements) || replacements.length === 0) {
             throw new Error(`${label} has invalid text replacement configuration.`);
