@@ -235,6 +235,32 @@ export async function downloadSelectedComponents(
         fs.writeFileSync(destinationPath, content, "utf8");
     }
 
+    const textReplacements = {
+        ...(selection.authentication?.generation?.textReplacements ?? {}),
+        ...(defaultMachineGeneration.textReplacements ?? {}),
+        ...(selection.machineIdentity?.generation?.textReplacements ?? {})
+    };
+    for (const [relativePath, edits] of Object.entries(textReplacements)) {
+        const destinationPath = safeDestination(destination, relativePath);
+        if (!files.some(file => file.path === relativePath)) {
+            const belongsToUnselectedFrontend = relativePath.startsWith("front-end/")
+                && !relativePath.startsWith(`${selection.frontend.path}/`);
+            const belongsToUnselectedBackend = relativePath.startsWith("back-end/")
+                && !relativePath.startsWith(`${selection.backend.path}/`);
+            if (belongsToUnselectedFrontend || belongsToUnselectedBackend) continue;
+            throw new Error(`Authentication text replacement target was not selected for download: '${relativePath}'.`);
+        }
+        let content = fs.readFileSync(destinationPath, "utf8");
+        for (const edit of edits) {
+            const first = content.indexOf(edit.find);
+            if (first < 0 || content.indexOf(edit.find, first + edit.find.length) >= 0) {
+                throw new Error(`Authentication text replacement for '${relativePath}' must match exactly once.`);
+            }
+            content = content.slice(0, first) + edit.replace + content.slice(first + edit.find.length);
+        }
+        fs.writeFileSync(destinationPath, content, "utf8");
+    }
+
     return {
         downloadedFiles: completed,
         skippedFiles: snapshot.tree.filter(entry => entry.type === "blob").length - files.length
