@@ -110,9 +110,13 @@ export function selectTemplateFiles(tree, manifest, selection) {
         )
     ];
     const includedPaths = manifest.files?.include ?? [];
+    const defaultMachineGeneration = selection.machineIdentity
+        ? {}
+        : (manifest.authentication?.machineIdentityDefaults?.generation ?? {});
     const excludedAuthPaths = new Set([
         ...(selection.authentication?.generation?.excludePaths ?? []),
-        ...(selection.machineIdentity?.generation?.excludePaths ?? [])
+        ...(selection.machineIdentity?.generation?.excludePaths ?? []),
+        ...(defaultMachineGeneration.excludePaths ?? [])
     ]);
     // Machine identity is optional. Since backend adapters live inside the
     // selected backend tree, explicitly prune every unselected provider
@@ -207,6 +211,7 @@ export async function downloadSelectedComponents(
     // been downloaded. Paths are constrained to files in the project tree.
     const replacements = {
         ...(selection.authentication?.generation?.replacements ?? {}),
+        ...(defaultMachineGeneration.replacements ?? {}),
         ...(selection.machineIdentity?.generation?.replacements ?? {})
     };
     for (const [relativePath, content] of Object.entries(replacements)) {
