@@ -101,6 +101,30 @@ test("cdis create generates projects for all four supported frontend/backend com
             assert.equal(fs.existsSync(backendAuthPath), true,
                 `password-session backend adapter should be generated for ${backend}`);
 
+            if (backend === "express") {
+                const prismaSchema = fs.readFileSync(
+                    path.join(projectDirectory, "back-end/express/prisma/schema.prisma"),
+                    "utf8"
+                );
+                assert.equal(prismaSchema.includes("model MachineApiKey"), false,
+                    "default Express generation must not retain the unselected machine-key ORM model");
+                assert.equal(fs.existsSync(path.join(
+                    projectDirectory,
+                    "back-end/express/prisma/migrations/20261216090000_add_machine_api_keys"
+                )), false);
+            } else {
+                const sqlalchemyModels = fs.readFileSync(
+                    path.join(projectDirectory, "back-end/fastapi/app/models.py"),
+                    "utf8"
+                );
+                assert.equal(sqlalchemyModels.includes("class MachineApiKey"), false,
+                    "default FastAPI generation must not retain the unselected machine-key ORM model");
+                assert.equal(fs.existsSync(path.join(
+                    projectDirectory,
+                    "back-end/fastapi/alembic/versions/0002_machine_api_keys.py"
+                )), false);
+            }
+
             const deployScript = path.join(projectDirectory, "deployment/scripts/deploy.sh");
             assert.equal(fs.existsSync(deployScript), true);
             // Windows does not expose Unix executable bits through fs.stat() reliably.
