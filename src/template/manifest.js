@@ -161,6 +161,29 @@ function validateAuth(auth, frontendIds, backendIds) {
             }
         }
     }
+    if (auth.machineIdentityDefaults !== undefined) {
+        const generation = auth.machineIdentityDefaults.generation;
+        if (!generation || typeof generation !== "object" || Array.isArray(generation)) {
+            throw new Error("Manifest 'authentication.machineIdentityDefaults.generation' must be an object.");
+        }
+        if (generation.excludePaths !== undefined &&
+            (!Array.isArray(generation.excludePaths) || generation.excludePaths.some(item =>
+                typeof item !== "string" || !item.trim() || item.startsWith("/") || item.includes("\\\\") ||
+                item.split("/").some(segment => !segment || segment === "." || segment === "..")))) {
+            throw new Error("Default machine identity exclusions must be safe relative paths.");
+        }
+        if (generation.replacements !== undefined) {
+            if (!generation.replacements || typeof generation.replacements !== "object" || Array.isArray(generation.replacements)) {
+                throw new Error("Default machine identity replacements must be an object.");
+            }
+            for (const [filePath, content] of Object.entries(generation.replacements)) {
+                if (typeof content !== "string" || filePath.startsWith("/") || filePath.includes("\\\\") ||
+                    filePath.split("/").some(segment => !segment || segment === "." || segment === "..")) {
+                    throw new Error("Default machine identity replacement has an invalid path or content.");
+                }
+            }
+        }
+    }
 }
 
 export function validateManifest(manifest) {
