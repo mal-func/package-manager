@@ -168,7 +168,7 @@ function validateAuth(auth, frontendIds, backendIds) {
         }
         if (generation.excludePaths !== undefined &&
             (!Array.isArray(generation.excludePaths) || generation.excludePaths.some(item =>
-                typeof item !== "string" || !item.trim() || item.startsWith("/") || item.includes("\\\\") ||
+                typeof item !== "string" || !item.trim() || item.startsWith("/") || item.includes("\\") ||
                 item.split("/").some(segment => !segment || segment === "." || segment === "..")))) {
             throw new Error("Default machine identity exclusions must be safe relative paths.");
         }
@@ -177,7 +177,7 @@ function validateAuth(auth, frontendIds, backendIds) {
                 throw new Error("Default machine identity replacements must be an object.");
             }
             for (const [filePath, content] of Object.entries(generation.replacements)) {
-                if (typeof content !== "string" || filePath.startsWith("/") || filePath.includes("\\\\") ||
+                if (typeof content !== "string" || filePath.startsWith("/") || filePath.includes("\\") ||
                     filePath.split("/").some(segment => !segment || segment === "." || segment === "..")) {
                     throw new Error("Default machine identity replacement has an invalid path or content.");
                 }
