@@ -211,8 +211,7 @@ function validateAuth(auth, frontendIds, backendIds) {
     }
 }
 
-export function validateManifest        validateTextReplacements(generation, "Default machine identity generation");
-t(manifest) {
+export function validateManifest(manifest) {
     if (!manifest || typeof manifest !== "object" || Array.isArray(manifest) || !manifest.name || !manifest.schemaVersion) throw new Error("Invalid template manifest.");
     if (manifest.components !== undefined && (!Array.isArray(manifest.components) || manifest.components.some(component => typeof component !== "string" || !component.trim()))) throw new Error("Manifest 'components' must be an array of non-empty paths.");
     const safeRelativePath = value => typeof value === "string" && value.trim() !== "" && !value.startsWith("/") && !value.includes("\\") && value.split("/").every(segment => segment && segment !== "." && segment !== "..");
