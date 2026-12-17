@@ -220,10 +220,17 @@ export async function downloadSelectedComponents(
     for (const [relativePath, content] of Object.entries(replacements)) {
         if (typeof content !== "string") throw new Error(`Invalid generated replacement for '${relativePath}'.`);
         const destinationPath = safeDestination(destination, relativePath);
-        // A manifest may declare replacements for multiple backend adapters.
-        // Only apply the replacement belonging to the selected stack; an
-        // unselected backend's target is intentionally absent from this project.
-        if (!files.some(file => file.path === relativePath)) continue;
+        // A manifest may declare replacements for multiple frontend/backend
+        // adapters. Ignore only targets belonging to an unselected stack;
+        // a missing target inside the selected stack is a manifest error.
+        if (!files.some(file => file.path === relativePath)) {
+            const belongsToUnselectedFrontend = relativePath.startsWith("front-end/")
+                && !relativePath.startsWith(`${selection.frontend.path}/`);
+            const belongsToUnselectedBackend = relativePath.startsWith("back-end/")
+                && !relativePath.startsWith(`${selection.backend.path}/`);
+            if (belongsToUnselectedFrontend || belongsToUnselectedBackend) continue;
+            throw new Error(`Authentication replacement target was not selected for download: '${relativePath}'.`);
+        }
         fs.mkdirSync(path.dirname(destinationPath), { recursive: true });
         fs.writeFileSync(destinationPath, content, "utf8");
     }
