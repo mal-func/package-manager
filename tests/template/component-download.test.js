@@ -335,3 +335,93 @@ test("rejects a missing replacement target inside the selected backend", async (
         fs.rmSync(root, { recursive: true, force: true });
     }
 });
+
+test("applies text transformations to selected files and skips other backend adapters", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "cdis-text-transform-"));
+    const files = [
+        { path: "front-end/react/src/App.tsx", type: "blob" },
+        { path: "back-end/express/prisma/schema.prisma", type: "blob" },
+        { path: "back-end/fastapi/app/models.py", type: "blob" }
+    ];
+    const manifest = {
+        components: ["front-end", "back-end"],
+        files: { exclude: [] },
+        authentication: {
+            machineIdentityDefaults: {
+                generation: {
+                    textReplacements: {
+                        "back-end/express/prisma/schema.prisma": [
+                            { find: "model MachineApiKey {}", replace: "" }
+                        ],
+                        "back-end/fastapi/app/models.py": [
+                            { find: "class MachineApiKey(Base):", replace: "# machine auth omitted" }
+                        ]
+                    }
+                }
+            }
+        }
+    };
+    try {
+        await downloadSelectedComponents(
+            root,
+            { sha: "abc123", tree: files },
+            manifest,
+            {
+                frontend: { id: "react", path: "front-end/react" },
+                backend: { id: "express", path: "back-end/express" }
+            },
+            {
+                request: async url => ({
+                    data: Buffer.from(url.includes("schema.prisma")
+                        ? "generator client {}\\nmodel MachineApiKey {}\\n"
+                        : url.includes("models.py") ? "class MachineApiKey(Base):\\n" : "export {};")
+                })
+            }
+        );
+        assert.equal(
+            fs.readFileSync(path.join(root, "back-end/express/prisma/schema.prisma"), "utf8"),
+            "generator client {}\\n\\n"
+        );
+        assert.equal(
+            fs.readFileSync(path.join(root, "back-end/fastapi/app/models.py"), "utf8"),
+            "class MachineApiKey(Base):\\n"
+        );
+    } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+    }
+});
+
+test("rejects a text transformation that does not match exactly once", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "cdis-text-transform-missing-"));
+    try {
+        await assert.rejects(
+            downloadSelectedComponents(
+                root,
+                { sha: "abc123", tree: [{ path: "back-end/express/src/server.ts", type: "blob" }] },
+                {
+                    components: ["back-end"],
+                    files: { exclude: [] },
+                    authentication: {
+                        machineIdentityDefaults: {
+                            generation: {
+                                textReplacements: {
+                                    "back-end/express/src/server.ts": [
+                                        { find: "missing marker", replace: "" }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    frontend: { id: "react", path: "front-end/react" },
+                    backend: { id: "express", path: "back-end/express" }
+                },
+                { request: async () => ({ data: Buffer.from("export {};") }) }
+            ),
+            /must match exactly once/
+        );
+    } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+    }
+});
